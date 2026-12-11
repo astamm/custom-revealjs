@@ -1,0 +1,3278 @@
+/* =====================================================================
+   astamm-theme.scss — the ONE shared theme for all twelve revealjs
+   course decks (Futureverse, The R Statistical Language, Reproducible
+   Workflows, Data Science with R — session-1..3 / 3 decks each).
+   Course-agnostic: the brand palette, the accent naming
+   (draft/review/release) and the .term terminal blocks apply to all
+   of them alike.
+
+   This file ships inside the `astdeck` Quarto extension
+   (_extensions/astdeck/). Decks reference it through the format key
+
+       format: astdeck-revealjs
+
+   which resolves (in _extension.yml) to
+   theme: [default, styles_template.scss, astamm-theme.scss].
+   It is declared AFTER styles_template.scss so its --scss:defaults
+   override the template's. Because it is shared, every
+   layout-affecting value below (the 0.70em base size, the .paper-card
+   padding, the .inv handling, the .stack pins) applies identically to
+   ALL sessions on purpose — do not fork these per deck. Class markup
+   for all decks lives in this one file: kbd, .paper / .paper-adv,
+   .side-panels, .split-2 (+ .split-2-wide-left), .codewindow (incl.
+   executed-cell restyle), .inv, the draft/review/release card
+   sequence, the .term terminal blocks, and the full coordinate-space /
+   spread / callout rules.
+
+   This file is adapted from the template's styles_demo.scss: brand
+   palette, lateral banner and layout classes are renamed/re-scoped for
+   the course.
+   ===================================================================== */
+
+/* ================================================================
+
+   I  · Brand, defaults & base rules
+   ================================================================ */
+
+/*-- scss:defaults --*/
+// Brand palette (shared by all six decks).
+$draft:   #2E7D6B; // assignments / objects
+$review:  #E8A33D; // console output
+$release: #4A5899; // functions
+$ink-light: #F1EEE6;
+$ink-dark:  #17251F;
+
+$brand-1: $draft;
+$brand-2: $review;
+$brand-3: $release;
+
+/* Inline accent spans (matching the template's .blue/.yellow). */
+$colors: (
+  "green":  lighten($draft, 18%),
+  "amber":  $review,
+  "indigo": lighten($release, 25%),
+  "white":  $ink-light
+);
+
+@function theme-color($color) {
+  @return map-get($colors, $color);
+}
+/*-- scss:rules --*/
+
+/* ================================================================
+
+   II · Slide chrome (title, banner, canvas)
+   ================================================================ */
+
+/* ---------------- Title slide (masthead on dark canvas) ----------------- */
+.reveal #title-slide {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 0 5em !important;
+}
+.reveal #title-slide .title,
+.reveal .title-slide h1 {
+  color: $ink-light;
+  font-size: 74px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
+  text-transform: none;
+}
+.reveal #title-slide .quarto-title-author-name {
+  color: lighten($draft, 22%);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.reveal #title-slide .date {
+  color: rgba($ink-light, 0.7);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  margin-top: 1.6em;
+}
+
+/* Accent spans */
+.green  { color: theme-color("green"); font-weight: bold; }
+.amber  { color: theme-color("amber"); font-weight: bold; }
+.indigo { color: theme-color("indigo"); font-weight: bold; }
+
+/* Keycap (e.g. <kbd>Esc</kbd>) — compact, not the oversized default */
+.reveal kbd {
+  display: inline-block;
+  font-size: 0.68em;
+  line-height: 1.3;
+  padding: 0.08em 0.5em;
+  margin: 0 0.1em;
+  border: 1px solid rgba($ink-light, 0.55);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: rgba($ink-light, 0.08);
+  color: $ink-light;
+  font-family: inherit;
+}
+.hl-draft   { color: lighten($draft, 25%); }
+.hl-review  { color: $review; }
+.hl-release { color: lighten($release, 25%); }
+
+/* A "terminal" block for showing shell-command-style lines (Quarto CLI, uv,
+   git) as raw monospace text. Authored in the RR course but course-neutral;
+   used via a `:::: .term` fenced block whose lines are `.prompt` divs. */
+.term {
+  font-family: monospace;
+  font-size: 0.5em;
+  line-height: 1.3;
+  color: $ink-light;
+}
+.term .prompt { color: $review; }
+
+/* ---------------- Lateral vertical banner ------------------------------ */
+/* The banner text is NOT hardcoded: each deck supplies its own string via a
+   per-deck `include-in-header` <style>` setting `--banner`. A neutral fallback
+   keeps the strip rendering if a deck forgets to set it. */
+.reveal::before {
+  content: var(--banner, "");
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 2em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding-bottom: 1.5em;
+  background-color: $ink-dark;
+  color: $ink-light;
+  font-size: 16px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 0;
+  border-right: 4px solid transparent;
+  border-image: linear-gradient(
+    $draft 0%, $draft 33.4%, $review 33.4%, $review 66.7%, $release 66.7%, $release 100%
+  ) 1;
+}
+
+/* ---------------- Slide canvas ---------------------------------------- */
+.reveal .slides section {
+  box-sizing: border-box;
+  padding: 0 !important;
+  color: $ink-light;
+  /* Uniform body size for every slide. Keeping it here — on the .slides
+     section base — means dense, normal and paper slides all render text at
+     the same size regardless of how full they are. */
+  font-size: 0.85em;
+  line-height: 1.22;
+}
+.reveal .slides > section:not(.stack):not(.center):not(.paper) {
+  top: 0 !important;
+}
+/* Pin vertical stacks to the slide origin too. Without this, nested
+   (##) content slides inside a (#) section live in a reveal .stack that
+   falls to top:auto and is pushed down by the preceding section title
+   card, translating the whole slide below the fold. */
+.reveal .slides > section.stack {
+  top: 0 !important;
+}
+/* Content (##) sub-slides inside a stack inherit the same top:0 pin so they
+   fill the canvas like flat slides. (.center section-title cards and .paper
+   slides keep their own positioning.) */
+.reveal .slides > section.stack > section:not(.center):not(.paper) {
+  top: 0 !important;
+}
+/* Sub-slides are ALSO shifted +96px to the RIGHT: reveal lays each nested
+   section out at full 1280px width but with a 96px left inset, so it overhangs
+   the canvas's right edge and pushes every slide (and the code-pop trigger in
+   the bottom-right corner) off-centre and off-screen. Pin ALL stack children
+   to the canvas origin horizontally so they fill it edge-to-edge like flat
+   slides — this also re-centers the (#) section-title cards (.center), which
+   reveal left-anchors at the same 96px inset. */
+.reveal .slides > section.stack > section {
+  left: 0 !important;
+}
+.reveal .slides section.dark,
+.reveal .slides section.light,
+.reveal .slides section.finale {
+  height: 700px;
+}
+/* Light slides (cream "Your turn" pages) carry in-flow content like the dark
+   slides, so give them the same padding. Other decks' light slides position
+   their panels absolutely — those anchor to the padding box, so the padding
+   is harmless there. */
+.reveal .slides section.light {
+  padding: 88px 80px 64px 96px !important;
+}
+.reveal .slides section:not(.dark):not(.light):not(.finale):not(.paper) {
+  padding: 88px 80px 64px 96px !important;
+}
+.reveal .slide-menu-button { left: 2.5em !important; }
+
+/* ================================================================
+
+   III · Cards, grids & spread/callout engine
+   ================================================================ */
+
+/* ---------------- Spread layout --------------------------------------- */
+.spread {
+  --spread-padding: 0.5em;
+  padding-top: var(--spread-padding);
+  padding-bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.spread-evenly { justify-content: space-evenly; }
+/* The 7.1 "which engine" spread sits directly above its callout; the spread's
+   padding-bottom is consumed by space-evenly distribution, so add explicit
+   breathing room so the two never touch. */
+.reveal .slides section.inv .spread + .callout-desc { margin-top: 0.9em; }
+.spread-around { justify-content: space-around; }
+.spread-cap { color: $ink-light; font-size: 0.45em; opacity: 0.9; }
+.spread-cap.cap-above { margin-bottom: 0.75em; }
+/* .spread-md: medium-density list inside a .spread (session 2 7.1 "which
+   engine", session 3 rule-of-thumb / benchmark lists). The ol otherwise
+   inherits the slide's 28.9px base font and outgrows the 56%-capped spread
+   box, spilling into a trailing callout. Compact the list so it fits. */
+.reveal .slides section.inv .spread-md ol {
+  font-size: 0.72em;
+  line-height: 1.32;
+  margin: 0;
+}
+.reveal .slides section.inv .spread-md li {
+  margin: 0 0 0.4em;
+}
+.reveal .slides section.inv .spread-md li:last-child {
+  margin-bottom: 0.3em;
+}
+/* Session 2 7.1 "which engine when?": its 4-item decision list renders at the
+   deck's full 28.9px list font (homogeneous with the other list slides, e.g.
+   7.2), so give that spread a taller cap than the 56% used by the compact
+   .spread-md lists and trim the inter-item margins so the trailing callout
+   stays clear of the footer band. */
+.reveal .slides section#which-engine-when .spread-md ol {
+  font-size: 1em;
+  line-height: 1.3;
+  margin: 0;
+}
+.reveal .slides section#which-engine-when .spread-md li {
+  margin: 0 0 0.3em;
+}
+.reveal .slides section#which-engine-when .spread-md li:last-child {
+  margin-bottom: 0.15em;
+}
+.reveal .slides section#which-engine-when > .spread {
+  max-height: 69%;
+}
+
+/* ---------------- Session-arc stepper ("where you are") --------------- */
+/* A compact 3-session course-arc indicator for the map slides. Each step is
+   an accent-coloured pill; the .current step is filled + bold, past steps are
+   dimmed, future steps keep their accent on the dark canvas. Renders as an
+   inline flex row so it sits tidily above a .spread / .callout-desc. */
+.session-arc {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-size: 0.52em;
+  margin: 0 0 0.4em 0;
+}
+.session-arc .step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.28em 0.7em;
+  border-radius: 999px;
+  border: 1px solid rgba($ink-light, 0.35);
+  color: $ink-light;
+  opacity: 0.62;
+}
+.session-arc .step .n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 50%;
+  font-size: 0.9em;
+  background: rgba($ink-light, 0.16);
+}
+.session-arc .step.current {
+  opacity: 1;
+  border-color: transparent;
+}
+.session-arc .step.current .n { background: $ink-light; color: $ink-dark; }
+.session-arc .connector {
+  width: 1.6em;
+  height: 1px;
+  background: rgba($ink-light, 0.35);
+}
+.session-arc .step.s1 { background: rgba($draft, 0.22); }
+.session-arc .step.s1.current { background: $draft; }
+.session-arc .step.s2 { background: rgba($review, 0.20); }
+.session-arc .step.s2.current { background: $review; }
+.session-arc .step.s3 { background: rgba($release, 0.22); }
+.session-arc .step.s3.current { background: $release; }
+/* Dense content slides that pair a .spread with a trailing .callout-desc /
+   .highlight-last (common on {.inv} slides under a (#) section): the .spread
+   flexes to fill the 700px canvas and pushes the trailing note below the fold.
+   Make the section a flex column so the spread and the note share the canvas
+   (same layout mechanism the template uses for its masthead/panels), and cap
+   the spread so the note always stays on-screen. */
+.reveal .slides section:has(.spread):has(.callout-desc),
+.reveal .slides section:has(.spread):has(.highlight-last),
+.reveal .slides section:has(.spread):has(.paper-card):not(.paper) {
+  display: flex;
+  flex-direction: column;
+}
+.reveal .slides section:has(.spread):has(.callout-desc) > .spread,
+.reveal .slides section:has(.spread):has(.highlight-last) > .spread,
+.reveal .slides section:has(.spread):has(.paper-card):not(.paper) > .spread {
+  flex: 0 1 auto;
+  max-height: 56%;
+}
+
+/* ---------------- Paper card ------------------------------------------ */
+.reveal .slides section.paper {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent;
+  color: $ink-light;
+}
+.reveal .slides section.paper .paper-card {
+  position: absolute;
+  top: 112px;
+  right: 6%;
+  bottom: 15%;
+  left: 6%;
+  padding: 40px 56px !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: #FDFBF4;
+  color: $ink-dark;
+  font-size: 0.80em;
+  line-height: 1.22;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.28),
+    0 16px 48px rgba(0, 0, 0, 0.18);
+}
+/* Hands-on (Your turn / Live coding) cards also carry a clickable
+   .paper-adv "advanced" note below them, so raise the card bottom just for
+   those slides to free a strip that keeps the note on-screen. Plain paper
+   slides keep the standard bottom (15%). */
+.reveal section.paper:has(.paper-adv) .paper-card {
+  bottom: 27%;
+}
+/* A .spread inside a paper card fills the card height so its
+   space-evenly/space-between distribution spans the whole card. Null the
+   spread's default bottom gutter (the card already pads its own box). */
+.reveal section.paper .paper-card .spread {
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.reveal section.paper .paper-card .spread > * {
+  margin: 0;
+}
+/* Tighten task-list spacing inside the card so items stay in bounds */
+.reveal section.paper .paper-card > :first-child { margin-top: 0; }
+.reveal section.paper .paper-card ol,
+.reveal section.paper .paper-card ul { margin: 0.15em 0 0; }
+.reveal section.paper .paper-card li { margin-bottom: 0.45em; }
+.reveal section.paper .paper-card li:last-child { margin-bottom: 0; }
+.reveal section.paper .paper-card p { margin: 0.25em 0; }
+
+/* Slim takeaway flag on regular {.inv} code slides (sessions 2/3 convention).
+   The full-bleed .paper-card above is absolute within a section.paper slide;
+   here .paper-card instead sits in-flow below a codewindow as a compact cream
+   strip that flags the one-line takeaway without absorbing the whole canvas.
+   Scoped to :not(.paper) so hands-on section.paper cards keep their layout. */
+.reveal .slides section:not(.paper) .paper-card {
+  margin: 0.9em 0 0;
+  padding: 0.5em 0.9em;
+  border-radius: 10px;
+  background-color: #FDFBF4;
+  color: $ink-dark;
+  font-size: 0.72em;
+  line-height: 1.3;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.reveal .slides section:not(.paper) .paper-card > :first-child { margin-top: 0; }
+.reveal .slides section:not(.paper) .paper-card > :last-child { margin-bottom: 0; }
+.reveal .slides section:not(.paper) .paper-card code {
+  color: $ink-dark;
+  background: rgba($ink-dark, 0.08);
+  border-radius: 4px;
+  padding: 0 0.25em;
+}
+
+/* ---------------- Side-by-side panels (inside paper cards) ----------- */
+/* "R ecosystem" and "Console vs script" deck slides pair two complementary
+   ideas side by side. Make the whole card a flex column so the intro line,
+   the panel grid and a trailing footer share the card height. */
+.reveal section.paper .paper-card:has(.side-panels) {
+  display: flex;
+  flex-direction: column;
+}
+.reveal section.paper .paper-card .side-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+.reveal section.paper .paper-card .side-panels .side-panel {
+  box-sizing: border-box;
+  border-radius: 14px;
+  padding: 20px 24px;
+  background-color: #F3F0E7;
+  border: 1px solid rgba($ink-dark, 0.14);
+  border-top: 6px solid $draft;
+  color: $ink-dark;
+  overflow: hidden;
+  line-height: 1.42;
+}
+.reveal section.paper .paper-card .side-panels .side-panel > :first-child { margin-top: 0; }
+.reveal section.paper .paper-card .side-panels .side-panel > :last-child { margin-bottom: 0; }
+.reveal section.paper .paper-card .side-panels .side-panel p { margin: 0.3em 0 0.5em; }
+.reveal section.paper .paper-card .side-panels .side-panel strong { color: $ink-dark; }
+/* Distinguishing accent per panel */
+.reveal section.paper .paper-card .side-panels .p-tidy    { border-top-color: $release; }
+.reveal section.paper .paper-card .side-panels .p-console { border-top-color: $review; }
+
+/* ---------------- 2x2 question grid (dense {.inv} slides) -------------- */
+/* Slide 5.3 "A Future is (unpacking)": four bullets each become a small card
+   in a 2x2 grid, each topped with its own accent. Reusable for any {.inv}
+   slide that wants a compact box layout; cards shrink text slightly below the
+   slide's base so four panels + heading fit the 700px canvas. */
+.reveal .slides section.inv .qgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 26px;
+}
+.reveal .slides section.inv .qgrid .qbox {
+  border-radius: 12px;
+  padding: 14px 18px;
+  background: rgba($ink-light, 0.05);
+  border: 1px solid rgba($ink-light, 0.14);
+  border-top: 4px solid $draft;
+  line-height: 1.38;
+  font-size: 0.92em;
+}
+.reveal .slides section.inv .qgrid .qbox > :first-child { margin-top: 0; }
+.reveal .slides section.inv .qgrid .qbox > :last-child { margin-bottom: 0; }
+.reveal .slides section.inv .qgrid .qbox p { margin: 0.25em 0 0.4em; }
+.reveal .slides section.inv .qgrid .qbox strong { color: $ink-light; }
+.reveal .slides section.inv .qgrid .q-green  { border-top-color: theme-color("green"); }
+.reveal .slides section.inv .qgrid .q-amber  { border-top-color: $review; }
+.reveal .slides section.inv .qgrid .q-indigo { border-top-color: theme-color("indigo"); }
+.reveal .slides section.inv .qgrid .q-grey   { border-top-color: #8B94A0; }
+
+/* ------- Collapsible "why" boxes (slide 2.4 four good reasons) ---------- */
+/* Two one-line toggles under the 2x2 grid; opening one reveals the longer
+   nuance without cluttering the slide. Collapsed details keep the slide
+   clean; the closed <summary> row still counts toward the canvas, so keep
+   text short. */
+.reveal .slides section.inv details.why {
+  background: rgba($ink-light, 0.05);
+  border: 1px solid rgba($ink-light, 0.14);
+  border-left: 4px solid theme-color("indigo");
+  border-radius: 8px;
+  padding: 0.35em 0.9em;
+  margin-top: 0.45em;
+}
+.reveal .slides section.inv details.why summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.85em;
+  color: lighten(theme-color("indigo"), 22%);
+  list-style: none;
+}
+.reveal .slides section.inv details.why summary::-webkit-details-marker { display: none; }
+.reveal .slides section.inv details.why summary::before { content: "▸  "; }
+.reveal .slides section.inv details.why[open] summary::before { content: "▾  "; }
+.reveal .slides section.inv details.why[open] summary { margin-bottom: 0.35em; }
+.reveal .slides section.inv details.why p {
+  margin: 0 0 0.2em;
+  font-size: 0.78em;
+  line-height: 1.35;
+  color: $ink-light;
+}
+
+/* ------- 4 no-go cards (slide 2.5 when NOT to parallelize) -------------- */
+/* Same 2x2 card grid as 5.3; each card carries a tiny looping SVG metaphor
+   (orchestration vs iteration, copy storm into RAM/disk, request/response
+   latency, C-level sweep) that keeps looping so the static card reads even
+   after the fragment reveal. */
+.reveal .slides section.inv .qbox > svg {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  margin: 0.6em auto 0;
+}
+/* Breathe between the grid and the trailing callout, using only the free
+   headroom below the grid (grid ends ~659, canvas at 750). */
+.reveal .slides section:has(.qgrid) > .callout-desc {
+  margin-top: 10px;
+}
+/* Room between a queueing/async sim row and the trailing callout slides
+   (2.1 async, 2.2 seed idea, 2.3 queueing model). Same idea as the qgrid
+   rule: the sims sit high and the callout needs a little air to read as its
+   own takeaway below them. */
+.reveal .slides section:has(.queue-row) > .callout-desc,
+.reveal .slides section:has(.async-row) > .callout-desc,
+.reveal .slides section:has(.prog-row) > .callout-desc {
+  margin-top: 10px;
+}
+/* Air between a tile-stage strip and the trailing callout (3.1 copies, 4.1
+   mori, 4.2 solve): the strip's own margin-top already clears the codewindow,
+   but the callout needs a little separation to read as its own takeaway. */
+.reveal .slides section:has(> .tile-stage) > .callout-desc {
+  margin-top: 12px;
+}
+/* Per-glyph captions: a tiny muted label directly under each card's SVG so
+   the animation elements can be decoded without a separate legend row. */
+.reveal .slides section.inv .qbox p.glyph-cap {
+  margin: 0.3em 0 0;
+  text-align: center;
+  font-size: 0.62em;
+  letter-spacing: 0.03em;
+  color: rgba($ink-light, 0.75);
+}
+/* Dense code-hero slides (3.1 mclapply, 3.2 parLapply): a full-width
+   codewindow sits directly above a 2x2 qgrid. The plugin's 36px bottom margin
+   wastes ~20px that the grid + trailing callout need to fit the 700px canvas.
+   Tighten it only when the codewindow is immediately followed by a grid. */
+.reveal .slides section:has(.codewindow):has(.qgrid) > .codewindow {
+  margin-bottom: 12px;
+}
+/* 3.1 mclapply + 3.2 parLapply pack a codewindow over a 2x2 qgrid over a
+   trailing callout; the tall qbox text + callout ran into the footer accent.
+   Tighten grid + callout for the whole combo (3.2 has slack to spare). */
+.reveal .slides section:has(.codewindow):has(.qgrid) > .qgrid {
+  gap: 10px 26px;
+}
+.reveal .slides section:has(.codewindow):has(.qgrid) .qbox {
+  padding: 10px 16px;
+  font-size: 0.88em;
+}
+.reveal .slides section:has(.codewindow):has(.qgrid) > .callout-desc {
+  padding: 0.45em 1em;
+}
+/* 3.3 refactoring tax: the save/restore pair grew the code block by two lines.
+   The codewindow plugin rebuilds the div so fence classes are lost; scope via
+   a .tight class on the section and trim the plugin's 36px bottom margin plus
+   the trailing callout padding so the 700px canvas still fits. */
+.reveal .slides section.inv.tight > .codewindow {
+  margin-bottom: 12px;
+}
+.reveal .slides section.inv.tight > .callout-desc {
+  padding: 0.45em 1em;
+}
+/* References slide: legible citations, one package per line, clickable URLs. */
+.reveal .slides section.inv .refs-list ul {
+  font-size: 0.82em;
+  line-height: 1.45;
+  margin: 0;
+  padding-left: 1.1em;
+}
+.reveal .slides section.inv .refs-list li {
+  margin: 0.22em 0;
+}
+.reveal .slides section.inv .refs-list a {
+  color: #9fd8c8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.reveal .slides section.inv .refs-list a:hover {
+  color: #c9ede2;
+}
+/* Denser citations for decks whose reference list runs long (session-2
+   References): same per-line layout, slightly smaller so the trailing
+   callout stays on the 700px canvas. */
+.reveal .slides section.inv .refs-list.refs-compact ul {
+  font-size: 0.72em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv .refs-list.refs-compact li {
+  margin: 0.14em 0;
+}
+/* Session-3 (fv3) References: the reader's next-step links — 0.90em is the
+   largest size at which every citation still fits on one line (0.91em wraps one
+   and the credit line meets the footer band). Scoped to .refs-s3: the plugin-
+   default id "references" is shared with session-2's References slide, which
+   must stay at compact size. */
+.reveal .slides section.inv#references.refs-s3 .refs-list.refs-compact ul {
+  font-size: 0.90em !important;
+  line-height: 1.4;
+}
+.reveal .slides section.inv#references.refs-s3 .refs-list.refs-compact li {
+  margin: 0.2em 0;
+}
+/* Credit line under the compact refs (session-2 References): attributes the
+   hex logos (mirai/mori/mizu package artwork) without competing with the refs. */
+.reveal .slides section.inv .refs-credit {
+  margin: 0.5em 0 0;
+  font-size: 0.6em;
+  color: rgba($ink-light, 0.62);
+  line-height: 1.35;
+}
+/* The refs list is followed by the hex-logo credit line, which in turn is
+   followed by the closing callout; the credit <p> breaks the refs + callout
+   adjacent-sibling selector, so put the breathing room on the credit itself. */
+.reveal .slides section.inv .refs-list.refs-compact + .refs-credit {
+  margin-top: 0.9em;
+}
+.reveal .slides section.inv .refs-credit + .callout-desc {
+  margin-top: 1.1em;
+}
+
+/* Three-across variant of the qgrid (3.4 niceties row): narrower cards so the
+   caption text steps down a notch to keep each card to ~2 lines. */
+.reveal .slides section.inv .qgrid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.reveal .slides section.inv .qgrid-3 .qbox {
+  font-size: 0.8em;
+}
+/* A big-number stat strip (3.4 community verdict): four value-box-style cards,
+   each with an oversized accent number and a small caption. */
+.reveal .slides section.inv .statgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  /* 5.5 asks for breathing room above and below the value cards; the grid has
+     height to spare once the cards are a touch leaner (see .stat padding). */
+  margin: 1.1em 0 1.3em;
+}
+.reveal .slides section.inv .stat {
+  border-radius: 12px;
+  padding: 10px 18px 10px;
+  background: rgba($ink-light, 0.05);
+  border: 1px solid rgba($ink-light, 0.14);
+  border-top: 4px solid $draft;
+}
+.reveal .slides section.inv .stat .stat-num {
+  margin: 0;
+  font-size: 1.65em;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: $ink-light;
+}
+.reveal .slides section.inv .stat .stat-cap {
+  margin: 0.4em 0 0;
+  font-size: 0.62em;
+  line-height: 1.3;
+  color: rgba($ink-light, 0.72);
+}
+/* The 3.4 verdict stacks two card rows (statgrid then qgrid-3): breathe
+   between them so the eye separates the numbers from the niceties. */
+.reveal .slides section.inv .statgrid + .qgrid-3 {
+  margin-top: 12px;
+}
+.reveal .slides section.inv .stat.s-green  { border-top-color: theme-color("green"); }
+.reveal .slides section.inv .stat.s-amber  { border-top-color: $review; }
+.reveal .slides section.inv .stat.s-indigo { border-top-color: theme-color("indigo"); }
+.reveal .slides section.inv .stat.s-grey   { border-top-color: #8B94A0; }
+.reveal .slides section.inv .stat.s-green  .stat-num { color: theme-color("green"); }
+.reveal .slides section.inv .stat.s-amber  .stat-num { color: $review; }
+.reveal .slides section.inv .stat.s-indigo .stat-num { color: theme-color("indigo"); }
+.reveal .slides section.inv .stat.s-grey   .stat-num { color: #B7BEC7; }
+/* Nicety cards (3.4): when the small glyph SVG opens a qbox, keep it at the
+   top instead of the default bottom-of-card placement. */
+.reveal .slides section.inv .qbox > svg:first-child {
+  margin: 0 auto 0.6em;
+}
+/* Your-turn setup: a row of package hex logos with labels. */
+.reveal .slides section.inv .hex-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 0.25em;
+}
+.reveal .slides section.inv .hex-row .hex {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  width: 110px;
+  text-align: center;
+}
+.reveal .slides section.inv .hex-row .hex img {
+  width: 84px;
+  height: auto;
+  display: block;
+}
+.reveal .slides section.inv .hex-row .hex .hex-cap {
+  font-family: "Jura", sans-serif;
+  font-size: 0.58em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba($ink-light, 0.85);
+  line-height: 1.15;
+}
+/* Logo-only hex row (names live in the artwork): larger, caption hidden,
+   breathing room below before the next block. */
+.reveal .slides section.inv .hex-row.hex-row-lone {
+  margin-top: 0.4em;
+  margin-bottom: 1.1em;
+}
+.reveal .slides section.inv .hex-row.hex-row-lone .hex {
+  width: 140px;
+  gap: 0;
+}
+.reveal .slides section.inv .hex-row.hex-row-lone .hex img {
+  width: 120px;
+}
+.reveal .slides section.inv .hex-row.hex-row-lone .hex .hex-cap {
+  display: none;
+}
+/* Session-3 table + callout slides that open with a hex-row (4.1 "modeling
+   as a loop", 4.2 "one split", 4.3 "spec vs recipe"): the lone hex row's
+   tall margins + 120px imgs eat ~350px of the 700px canvas and push the
+   trailing callout off-slide. Shrink the hexes down to a discrete strip
+   (header-height + a little) and edge them to the right, so the tables keep
+   the full canvas width; the hexes act as identity markers that no longer
+   consume layout height. (Captions are hidden; the artwork carries the
+   names.) */
+.reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone,
+.reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone,
+.reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone {
+  position: absolute;
+  top: 78px;
+  right: 5%;
+  margin: 0;
+  z-index: 2;
+}
+.reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone .hex,
+.reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex,
+.reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone .hex {
+  width: auto;
+}
+.reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone .hex img,
+.reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex img,
+.reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone .hex img {
+  width: 44px;
+}
+/* The absolute hex strip (top 78px, right 5%) overlaps the slides' intro
+   paragraph, which runs full-width right up to x=1200 under the logos. Wrap
+   the intro short of the strip per slide: 4.1's five logos are the widest
+   band (left edge ~x932), 4.3's three sit mid (~x1052), 4.2's single logo the
+   narrowest (~x1172). */
+.reveal .slides section#modeling-as-a-loop > p {
+  margin-right: 26%;
+}
+.reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > p {
+  margin-right: 15%;
+}
+.reveal .slides section#one-split-then-loop-over-resamples > p {
+  margin-right: 9%;
+}
+.reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone .hex-cap,
+.reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex-cap,
+.reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone .hex-cap {
+  display: none;
+}
+/* Packages without an official hex: monospace rounded pill badge. */
+.reveal .slides section.inv .hex-row .hex.badge {
+  justify-content: center;
+  padding: 0 2px;
+}
+.reveal .slides section.inv .pkg-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.52em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: $ink-light;
+  background: rgba($ink-light, 0.10);
+  border: 1px solid rgba($ink-light, 0.35);
+  border-radius: 999px;
+  padding: 0.35em 0.7em;
+  white-space: nowrap;
+}
+.reveal .qbox .anim-bar-ship {
+  animation: bar-ship 3s ease-in-out infinite;
+}
+.reveal .qbox .anim-bar-work {
+  animation: bar-work 3s ease-in-out infinite;
+}
+.reveal .qbox .anim-drop {
+  animation: drop-move 3s ease-in-out infinite;
+}
+.reveal .qbox .anim-disk {
+  transform-box: view-box;
+  transform-origin: 113px 22px;
+  animation: disk-spin 3s linear infinite;
+}
+.reveal .qbox .anim-block1 { animation: block-fill 3s ease-in-out infinite; }
+.reveal .qbox .anim-block2 { animation: block-fill 3s ease-in-out .15s infinite; }
+.reveal .qbox .anim-block3 { animation: block-fill 3s ease-in-out .3s infinite; }
+/* 3 - bottleneck isn't CPU: request pings out, response comes back slow. */
+.reveal .qbox .anim-waitdot {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: wait-dot 1.5s ease-out infinite;
+}
+.reveal .qbox .anim-request {
+  animation: request-move 3.2s ease-in-out infinite;
+}
+.reveal .qbox .anim-response {
+  animation: response-move 3.2s ease-in-out infinite;
+}
+/* 4 - already vectorised: single sweep glides the whole bar at once. */
+.reveal .qbox .anim-sweep {
+  animation: sweep 2.2s ease-in-out infinite;
+}
+
+/* ================================================================
+
+   IV · Per-slide widgets & code blocks
+   ================================================================ */
+
+/* ---------------- mirai dispatcher animation (session-2 2.3) ------------ */
+/* One hero SVG (images/dispatcher.svg): your R session -> dispatcher core ->
+   daemon cores, with a task packet looping host -> dispatcher -> a free daemon
+   core -> back. The whole animation is SMIL inside the SVG (animateMotion
+   along named rail paths plus opacity windows); this rule only sizes it. */
+.dispatch-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.dispatch-stage img {
+  width: 920px;
+  height: auto;
+}
+/* Stack strip (2.4): compact horizontal transport layers. */
+.stack-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+.stack-stage img {
+  width: 640px;
+  height: auto;
+}
+/* Copy-fan animation (3.1): one 200 MB object sends an amber copy to each of
+   8 workers in turn while a RAM meter fills to 1.6 GB. SMIL inside the SVG;
+   this rule only sizes it. */
+.copy-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.copy-stage img {
+  width: 700px;
+  height: auto;
+}
+/* Share-once contrast (4.2): without mori copies pile into 1.6 GB with busy
+   system CPU; with mori one shared segment is read in place. SMIL inside the
+   SVG; this rule only sizes it. */
+.share-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.share-stage img {
+  width: 700px;
+  height: auto;
+}
+
+/* ---------------- 4-rung hardware ladder (slide "laptop → HPC") --------- */
+/* One image card per rung in a row; each card wraps its caption + picture
+   centered, with the caption above the picture. Cards are equal-width and
+   sit centered on the dark canvas. */
+.reveal .slides section.inv .ladder-grid {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 14px;
+}
+.reveal .slides section.inv .ladder-item {
+  flex: 0 1 230px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv .ladder-item img {
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+/* 2.6 hardware ladder: cap rung photos and compact the trailing callout so
+   the takeaway clears the footer accent. */
+.reveal .slides section:has(.ladder-grid) > .callout-desc {
+  margin-top: 6px;
+  padding: 0.45em 1em;
+}
+.reveal .slides section:has(.ladder-grid) .ladder-item img {
+  width: 200px;
+  height: auto;
+  display: block;
+}
+.reveal .slides section.inv .ladder-item strong {
+  color: $ink-light;
+}
+
+/* ---------------- 1x3 course map (slide "This course at a glance") ----- */
+/* Three equal-width boxes in a row for the session overview. Each box is a
+   small card with an accent top border matching its session colour, fitting
+   the dense {.inv} slides. */
+.reveal .slides section.inv .course-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 28px;
+  margin-top: 20px;
+  margin-bottom: 24px;
+}
+.reveal .slides section.inv .course-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  border-radius: 14px;
+  padding: 20px 22px;
+  background: rgba($ink-light, 0.05);
+  border: 1px solid rgba($ink-light, 0.14);
+  border-top: 6px solid $draft;
+  font-size: 0.82em;
+  line-height: 1.42;
+}
+.reveal .slides section.inv .course-box ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.reveal .slides section.inv .course-box li { margin: 0.3em 0; }
+.reveal .slides section.inv .course-box li::marker { color: rgba($ink-light, 0.5); }
+.reveal .slides section.inv .course-box .course-h {
+  text-decoration: none;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: $ink-light;
+}
+.reveal .slides section.inv .course-box.c-amber  { border-top-color: $review; }
+.reveal .slides section.inv .course-box.c-indigo { border-top-color: theme-color("indigo"); }
+.reveal .slides section.inv .course-box .h-green  { color: lighten($draft, 18%); }
+.reveal .slides section.inv .course-box .h-amber  { color: lighten($review, 8%); }
+.reveal .slides section.inv .course-box .h-indigo { color: lighten(theme-color("indigo"), 18%); }
+
+/* ---------------- Promise pipeline (slide "The promise") ---------------- */
+/* A horizontal pipeline under the one-liner code window: one box per stage of
+   patients |> lapply(fit_model) |> futurize() |> progressify(), arrows
+   between them, and the stage's glyphs stacked inside. Fragments reveal each
+   piece (patient brains one by one, then graphs, then the compute systems in
+   a group, then the progress bar). */
+.reveal .slides section.inv .pipeline {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  max-height: 240px;
+  margin: 6px 26px 20px;
+}
+/* "The promise": drop-in rhythm between the one-liner code window and the
+   pipeline row below it. The plugin's 36px bottom margin + the row's 6px top
+   margin made the gap ~42px; tighten the window and give the row a touch more
+   top margin so the two read as one block. */
+.reveal .slides section.inv:has(> .codewindow + .pipeline) > .codewindow {
+  margin-bottom: 12px;
+}
+.reveal .slides section.inv > .codewindow + .pipeline {
+  margin-top: 14px;
+}
+.reveal .slides section.inv .pipe-stage {
+  flex: 1 1 0;
+  min-width: 0;
+  background: rgba($ink-light, 0.05);
+  border: 1px solid rgba($ink-light, 0.14);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 8px;
+  overflow: hidden;
+}
+.reveal .slides section.inv .pipe-stage .pipe-label {
+  font-family: monospace;
+  font-size: 0.78em;
+  color: lighten($draft, 18%);
+  margin-bottom: 8px;
+}
+.reveal .slides section.inv .pipe-glyphs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.reveal .slides section.inv .pipe-glyphs.pipe-grid > p {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 0;
+}
+.reveal .slides section.inv .pipeline img { display: block; margin: 0; }
+.reveal .slides section.inv .pipe-glyphs.pipe-progress {
+  justify-content: center;
+  flex: 1;
+}
+.reveal .slides section.inv .pipe-glyphs.pipe-progress > p { margin: 0; }
+.reveal .slides section.inv .pipe-fan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.reveal .slides section.inv .pipe-fanrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.reveal .slides section.inv .pipe-fanrow img { box-shadow: none; flex-shrink: 0; }
+.reveal .slides section.inv .pipe-mini-arrow {
+  color: $review;
+  font-weight: 700;
+  font-size: 1em;
+}
+/* A patient glyph with the fitted graph peeking out from behind it, like a
+   small overlapping stack: reads "fit the model on this patient → that
+   graph". Quarto wraps the two <img> in a <p>, hence the > p rules. */
+.reveal .slides section.inv .pipe-stack {
+  position: relative;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+}
+.reveal .slides section.inv .pipe-stack > p {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+}
+.reveal .slides section.inv .pipe-stack img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.reveal .slides section.inv .pipe-stack img.pipe-under {
+  left: 15px;
+  top: 6px;
+  opacity: 0.55;
+}
+.reveal .slides section.inv .pipe-stack.pipe-flip img.pipe-under {
+  left: -15px;
+}
+.reveal .slides section.inv .pipe-stack img:not(.pipe-under) {
+  z-index: 1;
+}
+.reveal .slides section.inv .pipe-converge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+.reveal .slides section.inv .pipe-cols {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.reveal .slides section.inv .pipe-cols > p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+}
+.reveal .slides section.inv .pipe-cols { flex: 0 0 auto; }
+.reveal .slides section.inv .pipe-cols img { box-shadow: none; flex-shrink: 0; max-width: none; }
+.reveal .slides section.inv .pipe-bar {
+  flex: 0 0 auto;
+  max-width: none;
+}
+.reveal .slides section.inv .pipe-arrows span {
+  display: block;
+  height: 31px;
+  line-height: 31px;
+  font-size: 1.1em;
+  font-weight: 700;
+  color: $review;
+}
+/* Oblique arrows: the four compute systems converge toward the progress
+   bar — the bar sits below-center of the converge stack, so the two upper
+   systems (laptop, workstation) slant down-right toward it, while the two
+   lower ones (cloud, HPC) slant up-right (reverse direction). */
+.reveal .slides section.inv .pipe-arrows span {
+  transform: rotate(13deg);
+  transform-origin: center;
+}
+.reveal .slides section.inv .pipe-arrows span:nth-child(n+3) {
+  transform: rotate(-13deg);
+}
+.reveal .slides section.inv .pipe-glyphs img {
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.reveal .slides section.inv .pipe-arrow {
+  align-self: center;
+  font-size: 1.5em;
+  color: $review;
+  font-weight: 700;
+}
+
+/* ---------------- Mono / "styling code" -------------------------------- */
+.mono {
+  font-family: monospace;
+  font-size: 0.5em;
+  line-height: 1.25;
+}
+
+/* ---------------- Incremental + highlight-last ------------------------ */
+.highlight-last {
+  color: grey;
+  .current-fragment { color: $review; }
+}
+
+/* ------- Two-role code block (slide 5.1 "who knows what") -------------- */
+/* Hand-rolled <pre> inside a codewindow, with a labelled WHAT half and a
+   HOW/WHERE half. Next-step highlights reveal per group: the developer's
+   lines in green, the user's lines in amber. Reveal's default .fragment
+   starts at opacity:0, so a visible-but-dimmed pre-reveal is set by the
+   pre's own spans; the .cw-roles class keeps the block from inheriting the
+   plugin's syntax-token recoloring. */
+.reveal .slides section.inv .codewindow .cw-roles pre {
+  background: transparent;
+  border: none;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 1.05em;
+  padding: 0.2em 0;
+}
+.reveal .slides section.inv .codewindow .cw-roles code {
+  color: $ink-light;
+  display: block;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.reveal .slides section.inv .codewindow .cw-roles code span {
+  display: inline;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .cw-dev {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv .codewindow .cw-roles code .cw-user {
+  color: $review;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .cw-roles-label {
+  color: rgba($ink-light, 0.55);
+  font-style: italic;
+}
+/* Pre-reveal: dim the upcoming highlight lines so the first fragment step is
+   the label-only WHAT block. Fragment steps then switch each line to full
+   brightness as it is explained. (Reveal's base .fragment hides via
+   visibility, so override both.) */
+.reveal .slides section.inv .codewindow .cw-roles code .fragment {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .fragment.visible {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .fragment:not(.visible) {
+  opacity: 0.35;
+  visibility: visible;
+}
+/* First incremental step: the user plan() lines are hidden, not dimmed,
+   until their fragment is reached. */
+.reveal .slides section.inv .codewindow .cw-roles code .cw-gone.fragment:not(.visible) {
+  opacity: 0;
+}
+/* Legend under the roles code block: what the green (developer) and amber
+   (user) halves mean. */
+.reveal .slides section.inv .codewindow .cw-roles .cw-legend {
+  margin: 0.35em 0 0;
+  padding: 0.4em 0.7em;
+  border-top: 1px solid rgba($ink-light, 0.18);
+  font-size: 0.62em;
+  color: rgba($ink-light, 0.75);
+  text-align: left;
+}
+.reveal .slides section.inv .codewindow .cw-roles .cw-legend .lg-dev {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv .codewindow .cw-roles .cw-legend .lg-user {
+  color: $review;
+}
+
+/* ================================================================
+
+   V  · Callout-desc & popup modal
+   ================================================================ */
+
+/* ---------------- Description callout --------------------------------- */
+.reveal .callout-desc {
+  background-color: rgba($ink-light, 0.07);
+  border: 1px solid rgba($ink-light, 0.25);
+  border-left-width: 6px;
+  border-left-color: lighten($draft, 18%);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  color: $ink-light;
+  padding: 0.55em 1em;
+}
+.reveal .callout-desc > :first-child { margin-top: 0; }
+.reveal .callout-desc > :last-child { margin-bottom: 0; }
+.reveal .callout-desc > p { margin: 0.25em 0; }
+.reveal .callout-desc strong { color: lighten($draft, 25%); }
+/* A .callout-desc nested *inside* a paper-card sits on the cream card, not the
+   dark slide, so flip it to the card's ink-dark colors and clear it from the
+   text above (the base rule's light-on-light styling would vanish here). */
+.reveal section.paper .paper-card .callout-desc {
+  color: $ink-dark;
+  background-color: rgba($ink-dark, 0.06);
+  border: 1px solid rgba($ink-dark, 0.18);
+  border-left-width: 6px;
+  border-left-color: $draft;
+  box-shadow: none;
+  margin-top: 1em;
+}
+.reveal section.paper .paper-card .callout-desc strong { color: $draft; }
+
+/* Hands-on {.paper} slides: the .paper-card is absolute (out of flow), so a
+   trailing .callout-desc collapses to the top and overlaps the card. Pin it
+   into the free strip below the card (card bottom = 27% ≈ 511px on the
+   700px canvas), clear of the code-pop trigger (bottom-right, bottom:2.2em).
+   Font size is left to inherit (the uniform 0.62em) so notes read at the
+   same size as everything else. */
+.reveal section.paper .paper-card ~ .callout-desc {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 8px;
+  margin: 0;
+}
+
+/* "Advanced note" on hands-on slides: a trigger button pinned in the strip
+   below the card opens a fixed, centred popup (modal) holding the lab-finder
+   and/or expert-stretch content. The popup overlays the viewport (where reveal
+   centres the slide too), so it is scale-independent of the slide transform
+   and NEVER overflows the 700px canvas, whatever the content length. */
+
+/* Trigger button: a slim labeled bar in the strip under the card. */
+.reveal section.paper .paper-adv-btn {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(73% + 16px);
+  margin: 0;
+  background-color: rgba($ink-light, 0.07);
+  border: 1px solid rgba($ink-light, 0.3);
+  border-left-width: 6px;
+  border-left-color: lighten($release, 18%);
+  border-radius: 8px;
+  color: lighten($release, 25%);
+  font-weight: 600;
+  font-size: 0.70em;
+  line-height: 1.3;
+  padding: 0.4em 1em;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.15s ease;
+}
+.reveal section.paper .paper-adv-btn:hover,
+.reveal section.paper .paper-adv-btn:focus-visible {
+  background-color: rgba($ink-light, 0.15);
+  outline: none;
+}
+
+/* The popup: a fixed overlay centred on the viewport, over a dimmed backdrop
+   that covers the whole window. Internal scroll keeps long content inside. */
+.paper-adv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: rgba(10, 16, 13, 0.62);
+}
+.paper-adv-modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 201;
+  box-sizing: border-box;
+  width: min(880px, 82vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #FDFBF4;
+  color: $ink-dark;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.paper-adv-modal[hidden] { display: none; }
+.paper-adv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0.75em 1.2em;
+  background-color: #F3F0E7;
+  border-bottom: 1px solid rgba($ink-dark, 0.14);
+}
+.paper-adv-head strong {
+  font-size: 1.05em;
+  color: $ink-dark;
+}
+.paper-adv-close {
+  border: none;
+  background: none;
+  color: $ink-dark;
+  font-size: 1.5em;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0 0.3em;
+  opacity: 0.65;
+}
+.paper-adv-close:hover,
+.paper-adv-close:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+.paper-adv-modal .adv-body {
+  padding: 1em 1.3em 1.2em;
+  overflow-y: auto;
+  font-size: 1.02em;
+  line-height: 1.45;
+}
+.paper-adv-modal .adv-body > :first-child { margin-top: 0; }
+.paper-adv-modal .adv-body > :last-child { margin-bottom: 0; }
+.paper-adv-modal .adv-body code { white-space: pre-wrap; }
+
+/* `.paper-adv` popups can also appear on slides that carry no hands-on paper
+   card (RR session-2 2.3 uses one to reveal the full {skimr}::skim() output on
+   demand). With no card to pin a trigger into, the button sits in-flow,
+   right-aligned, as a slim accent trigger below the slide content.
+   Discriminate on the *card*, not on :not(.paper): vertical-stack `.paper`
+   slides are nested under a `section.stack` that has no `.paper` class, so
+   `:not(.paper)` would wrongly match that wrapper and steal this in-flow
+   layout from every hands-on card. `:has(.paper-card)` stays false for the
+   plain 2.3 slide and true (both on the card slide and its stack wrapper) for
+   hands-on slides, which keep their pinned trigger. */
+.reveal .slides section:not(:has(.paper-card)) .paper-adv {
+  margin-top: 26px;
+}
+.reveal .slides section:not(:has(.paper-card)) .paper-adv-btn {
+  position: static;
+  display: block;
+  margin: 0 0 0 auto;
+  width: fit-content;
+  background-color: rgba($ink-light, 0.07);
+  border: 1px solid rgba($ink-light, 0.3);
+  border-left-width: 6px;
+  border-left-color: lighten($release, 18%);
+  border-radius: 8px;
+  color: lighten($release, 25%);
+  font-weight: 600;
+  font-size: 0.70em;
+  line-height: 1.3;
+  padding: 0.4em 1em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* Executed cells inside the popup (e.g. the full skim() output on 2.3): the
+   modal is cream with dark ink, so undo reveal's light-on-dark executed
+   palette and render the chunk and its tables dark-on-cream, mirroring the
+   .qmd-render cards. The modal body already scrolls, so a tall output reads
+   by scrolling instead of overflowing. */
+.reveal .paper-adv-modal .cell,
+.reveal .paper-adv-modal .cell .code-copy-outer-scaffold {
+  margin: 0;
+  padding: 0;
+}
+.reveal .paper-adv-modal .cell .sourceCode {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+}
+.reveal .paper-adv-modal .cell .code-copy-button {
+  display: none !important;
+}
+.reveal .paper-adv-modal .cell pre.numberSource {
+  margin-left: 0;
+  border-left: 0;
+  padding-left: 0;
+}
+.reveal .paper-adv-modal .cell pre.numberSource code > span { left: 0; }
+.reveal .paper-adv-modal .cell pre.numberSource code > span > a:first-child::before {
+  display: none;
+}
+.reveal .paper-adv-modal .cell .cell-output {
+  margin: 0.5em 0 0;
+}
+.reveal .paper-adv-modal .cell .cell-output pre {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  color: $ink-dark;
+}
+.reveal .paper-adv-modal pre code {
+  font-size: 15px !important;
+  line-height: 1.3;
+  color: $ink-dark;
+  background: transparent !important;
+}
+/* A {skimr}::skim() output is a stack of three tables + divider paragraphs
+   (~430px). Compact the rows so a readable chunk of it shows before scrolling,
+   and paint it with dark ink on the cream modal. */
+.reveal .paper-adv-modal .cell-output-display table {
+  font-size: 0.72em;
+  line-height: 1.25;
+}
+.reveal .paper-adv-modal .cell-output-display th,
+.reveal .paper-adv-modal .cell-output-display td {
+  padding: 0.12em 0.5em;
+  color: $ink-dark;
+  background: transparent;
+}
+
+/* ================================================================
+
+   VI · Dense & compound layouts
+   ================================================================ */
+
+/* ---------------- Coordinate-space panels (auto-animate dividers) ----- */
+.panel {
+  position: absolute;
+  border-radius: 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+[data-id="draft"]   { background: $draft; }
+[data-id="review"]  { background: $review; }
+[data-id="release"] { background: $release; }
+.dark  h2, .dark  .big-title { color: $ink-light; }
+.light h2, .light .big-title { color: $ink-dark; }
+/* Light ("Your turn") slides: the cream canvas needs ink-dark body text and
+   dark-on-light versions of every component, since the blanket $ink-light
+   rules above render light-on-light and vanish. Codewindows intentionally
+   stay dark shells (they are code, and the contrast reads as "this is the
+   editor"). */
+.reveal .slides section.light {
+  color: $ink-dark;
+}
+.reveal .slides section.light li,
+.reveal .slides section.light p,
+.reveal .slides section.light strong { color: $ink-dark; }
+.reveal .slides section.light a { color: $draft; }
+.reveal .slides section.light h2 { color: $ink-dark; }
+.reveal .slides section.light code:not(.sourceCode code) {
+  color: $ink-dark;
+  background: rgba($ink-dark, 0.08);
+  border-radius: 4px;
+  padding: 0 0.25em;
+}
+/* Inline code inside code windows/editor shells stays as-authored (light ink on
+   dark shell). */
+.reveal .slides section.light .codewindow code,
+.reveal .slides section.light .codewindow code span {
+  color: $ink-light;
+}
+/* Callout flip: mirror the paper-card treatment (cream panel, dark ink). */
+.reveal .slides section.light > .callout-desc {
+  color: $ink-dark;
+  background-color: rgba($ink-dark, 0.06);
+  border: 1px solid rgba($ink-dark, 0.18);
+  border-left-width: 6px;
+  border-left-color: $draft;
+  box-shadow: none;
+}
+.reveal .slides section.light > .callout-desc strong { color: $draft; }
+/* Hex row + package badges on a light slide: dark ink, light panel. */
+.reveal .slides section.light .hex-row .hex .hex-cap { color: $ink-dark; }
+.reveal .slides section.light .pkg-badge {
+  color: $ink-dark;
+  background: rgba($ink-dark, 0.08);
+  border: 1px solid rgba($ink-dark, 0.35);
+}
+/* Question-grid cards on a light slide: dark ink, light-tinted panels. */
+.reveal .slides section.light .qgrid .qbox {
+  background: rgba($ink-dark, 0.05);
+  border: 1px solid rgba($ink-dark, 0.14);
+  border-top: 4px solid $draft;
+  color: $ink-dark;
+}
+.reveal .slides section.light .qgrid .qbox strong { color: $ink-dark; }
+.reveal .slides section.light .qgrid .qbox p.glyph-cap { color: rgba($ink-dark, 0.75); }
+/* Bare executed-cell output on a light slide: the bare chunk prints $review
+   amber on the dark canvas; on cream that needs a dark amber that still reads. */
+.reveal .slides section.light .cell-output pre {
+  color: #A06A00;
+  background: rgba($ink-dark, 0.06);
+}
+.reveal .slides section.light .cell-output-display table { color: $ink-dark; }
+.reveal .slides section.light .cell-output-display th,
+.reveal .slides section.light .cell-output-display td { color: $ink-dark; }
+/* Queueing + async + progress sims on a light slide: the dark-canvas panels
+   keep their dark fill (they read as "console"), but their ink-light text and
+   borders must flip to dark ink so they stay legible on cream. */
+.reveal .slides section.light .queue-sim,
+.reveal .slides section.light .async-sim,
+.reveal .slides section.light .prog-sim {
+  border-color: rgba($ink-dark, 0.22);
+}
+.reveal .slides section.light .sim-head,
+.reveal .slides section.light .sim-timer,
+.reveal .slides section.light .sim-note,
+.reveal .slides section.light .async-head,
+.reveal .slides section.light .async-footnote,
+.reveal .slides section.light .async-timer,
+.reveal .slides section.light .async-note,
+.reveal .slides section.light .prog-head,
+.reveal .slides section.light .prog-timer,
+.reveal .slides section.light .prog-note {
+  color: $ink-dark;
+}
+.reveal .slides section.light .sim-run,
+.reveal .slides section.light .async-run,
+.reveal .slides section.light .prog-run {
+  color: $ink-light;
+  background: $ink-dark;
+}
+.reveal .slides section.light .lane-body,
+.reveal .slides section.light .async-stage,
+.reveal .slides section.light .prog-bar {
+  background: rgba($ink-dark, 0.06);
+}
+.reveal .slides section.light .lane-window { border-color: rgba($ink-dark, 0.4); background: rgba($ink-dark, 0.04); }
+.reveal .slides section.light .lane-arrival { border-left-color: rgba($ink-dark, 0.25); color: rgba($ink-dark, 0.55); }
+.reveal .slides section.light .lane-person .p-tag { background: rgba($ink-light, 0.6); color: $ink-dark; }
+.reveal .slides section.light .async-wire { background: rgba($ink-dark, 0.25); }
+.reveal .slides section.light .async-wire-label { color: $ink-dark; background: rgba($ink-light, 0.7); }
+.reveal .slides section.light .async-worker { border-left-color: rgba($ink-dark, 0.3); }
+.reveal .slides section.light .async-worker-head { color: $ink-dark; }
+.reveal .slides section.light .async-progress { background: rgba($ink-dark, 0.15); }
+.reveal .slides section.light .async-job {
+  color: $ink-light;
+  background: $release;
+  border: 1px solid rgba($ink-dark, 0.5);
+}
+.reveal .slides section.light .async-tick { color: $ink-light; }
+/* Why-toggles on light: dark ink, light panel. */
+.reveal .slides section.light details.why {
+  background: rgba($ink-dark, 0.05);
+  border: 1px solid rgba($ink-dark, 0.14);
+  border-left: 4px solid theme-color("indigo");
+}
+.reveal .slides section.light details.why summary,
+.reveal .slides section.light details.why p { color: $ink-dark; }
+.reveal h2 {
+  position: absolute;
+  left: 96px;
+  top: 54px;
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: .18em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.big-title { position: absolute; font-weight: 700; line-height: 1.04; }
+.card { padding: 26px 28px; color: $ink-light; }
+/* Cards on a light slide sit on the light canvas with no panel fill, so they
+   must carry dark ink (and their own fill) to stay legible — the blanket
+   $ink-light above would render light-on-light and vanish. Cards that carry an
+   accent data-id (draft/review/release) instead get the colored fill from the
+   [data-id] rules above, so they keep light ink and their accent background
+   (matching the template's animated work-flow sequence). */
+.reveal .slides section.light .card:not([data-id="draft"]):not([data-id="review"]):not([data-id="release"]) {
+  color: $ink-dark;
+  background: rgba($ink-dark, 0.06);
+  border: 1px solid rgba($ink-dark, 0.18);
+}
+.card .h { font-size: 32px; font-weight: 700; }
+.card .p { font-size: 19px; line-height: 1.45; margin-top: 12px; opacity: .92; }
+
+/* Inline code inside accent-colored cards must stay light: the deck's inline
+   code color is $code-color = $brand-3 (indigo), which would vanish on the
+   release-coloured card. On colored fills the whole card is light ink. */
+.reveal .slides section .card[data-id="draft"] code,
+.reveal .slides section .card[data-id="review"] code,
+.reveal .slides section .card[data-id="release"] code {
+  color: $ink-light;
+}
+
+/* Small rounded square that recalls a neighbouring step in the animated
+   draft/review/release sequence (used on the "spotlight" light slide). */
+.marker { width: 40px; height: 40px; border-radius: 10px; }
+
+/* ---------------- Dense slides ---------------------------------------- */
+/* Font size is now uniform by default (see .reveal .slides section above), so
+   {.inv} no longer needs to shrink the text. The class is still allowed in
+   markup and keeps only the printed-output tightening below. */
+.reveal .slides section.inv .cell-output pre {
+  line-height: 1.15;
+  margin: 0;
+}
+
+/* Executed cell output that knitr renders as an HTML *table* (e.g.
+   {skimr}::skim()'s `summary()`, kable-style output) on a dense {.inv}
+   slide: the table inherits the base text size and each cell's row-height
+   padding inflates it far beyond the 700px canvas (a ~10-row summary can hit
+   ~500px). Compact the rows so a tabular output reads like the printed-`pre`
+   rule above instead of spilling off-slide. */
+.reveal .slides section.inv .cell-output-display table {
+  font-size: 0.6em;
+  line-height: 1.2;
+}
+.reveal .slides section.inv .cell-output-display th,
+.reveal .slides section.inv .cell-output-display td {
+  padding: 0.12em 0.5em;
+}
+
+/* Author-written markdown tables (a `> table` direct child of the section,
+   distinct from executed cell-output tables above) inherit the slide's large
+   base font, so a short mapping table can still eat ~500px and push a
+   trailing callout past the footer band. Compact rows only for these. */
+.reveal .slides section.inv > table {
+  font-size: 0.72em;
+  line-height: 1.3;
+  margin: 0.45em 0;
+}
+.reveal .slides section.inv > table th,
+.reveal .slides section.inv > table td {
+  padding: 0.22em 0.6em;
+}
+/* 2.2 "mirai ⇄ future: a mapping" — the six-row table ends at ~408.8 with only
+   9px before the closing callout; give the table real breathing room below.
+   Scoped to this slide's section id so other markdown tables (session 3) keep
+   their current gap. */
+.reveal .slides section#mirai-future-a-mapping > table {
+  margin-bottom: 1.4em;
+}
+/* 3.7 "furrr vs in_parallel": the 5-row table ends with only ~10px before the
+   closing callout; give the table real breathing room below. The comparison
+   table is the slide's centerpiece, so bump it above the base markdown-table
+   size and tighten the callout so the pair still fits the 700px canvas. */
+.reveal .slides section#furrr-vs-in_parallel > table {
+  font-size: 0.9em;
+  margin: 0.3em 0 0.9em;
+}
+.reveal .slides section#furrr-vs-in_parallel > table td,
+.reveal .slides section#furrr-vs-in_parallel > table th {
+  padding: 0.18em 0.6em;
+}
+/* The callout is 3 lines at the base size; the fixed 0.55em cap loses real
+   legibility on the 1280px canvas, so drop it — the base 0.9em size still
+   fits the 4-line allowance and the 700px canvas. */
+.reveal .slides section#furrr-vs-in_parallel > .callout-desc {
+  margin-top: 0.4em;
+}
+
+/* Session-3 numbered lists (3.8 rule of thumb, 4.6 benchmark numbers, 5.1
+   three-knob summary): the spread is capped at 56% and the compact 0.72em list
+   reads small on the 1280px canvas. Reuse the session-2 "which engine" pattern
+   — a taller 69% cap with a full-size 1em list — so the takeaways are legible
+   and the trailing callout still fits. */
+.reveal .slides section#the-rule-of-thumb > .spread,
+.reveal .slides section#how-the-numbers-shake-out > .spread,
+.reveal .slides section#the-three-knob-summary > .spread {
+  max-height: 69%;
+}
+.reveal .slides section#the-rule-of-thumb > .spread ol,
+.reveal .slides section#how-the-numbers-shake-out > .spread ol,
+.reveal .slides section#the-three-knob-summary > .spread ol {
+  font-size: 1em;
+  line-height: 1.3;
+  margin: 0;
+}
+.reveal .slides section#the-rule-of-thumb > .spread li,
+.reveal .slides section#how-the-numbers-shake-out > .spread li,
+.reveal .slides section#the-three-knob-summary > .spread li {
+  margin: 0 0 0.3em;
+}
+.reveal .slides section#the-rule-of-thumb > .spread li:last-child,
+.reveal .slides section#how-the-numbers-shake-out > .spread li:last-child,
+.reveal .slides section#the-three-knob-summary > .spread li:last-child {
+  margin-bottom: 0.25em;
+}
+/* The base .spread + .callout-desc margin (0.9em) pushes 3.8/4.6/5.1's closing
+   note toward the 700px edge, but the 69% list box already provides the gap.
+   Pull the closing note up past the old positive plumb line: 3.8/4.6 were at
+   0.3em (bottom 683 — too close to the footer), 5.1 at 0.9em (bottom 639). A
+   shared ~1.1em lift (3.8/4.6 -> -0.8em, 5.1 -> -0.2em) clears the footer band
+   with real margin; the spread's flex-shrink absorbs the reclaimed space. */
+.reveal .slides section#the-rule-of-thumb > .callout-desc,
+.reveal .slides section#how-the-numbers-shake-out > .callout-desc {
+  margin-top: -1.4em;
+}
+.reveal .slides section#the-three-knob-summary > .callout-desc {
+  margin-top: -0.8em;
+}
+
+/* {gt} tables ignore the generic .cell-output-display rule above: gt ships
+   its own inline <style> in the output, which out-specifies the theme and
+   re-inflates each cell's padding, pushing a 3-row penguins table to ~476px
+   (well past the 700px canvas). Force any {gt} table compact so it reads as
+   a tidy report table on a slide, whatever its container.
+
+   With only the font/padding overrides, {gt} stays on the browser's default
+   `table-layout: auto`, which in a slide's narrow output column hands the
+   spare width to the FIRST column (a 3-row penguins table ballooned to ~363px
+   in one column while the numeric ones collapsed to ~20px and their headers
+   wrapped). Pin a fixed even distribution (table-layout: fixed; width: 100%)
+   and give cells a floor min-width so headers stay on one line and no column
+   can collapse. net: even, readable columns and a ~half-height table. */
+.reveal .slides section .cell-output-display .gt_table {
+  font-size: 0.6em !important;
+  border-spacing: 0 !important;
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+.reveal .slides section .cell-output-display .gt_table th,
+.reveal .slides section .cell-output-display .gt_table td {
+  padding: 0.15em 0.4em !important;
+  min-width: 3.4em !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Code-pop reader on dense {.inv} slides: the .inv section shrinks to 0.62em
+   and the code-pop trigger/card are em-sized, so on .inv slides the reader
+   shrank to 62% (trigger 26px vs 40px, tiny icons). Anchor the code-pop
+   element to the reveal base font (40px) so its reader is always full-size,
+   whatever the slide's own font-size. Content density is unaffected. */
+.reveal .code-pop {
+  font-size: 40px;
+}
+
+/* ---------------- Generic two-column split --------------------------- */
+/* Side-by-side row used by a few {.inv} slides (e.g. 3.5 help page →
+   codewindow, 6.1 data-frame codewindow → note) to keep content on one
+   screen. Children flex equally and cap their own width / wrap text. */
+.reveal .split-2 {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+.reveal .split-2 > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Slide 6.1 "Data frames": the left codewindow is the focus, so give it much
+   more width than the right note — wide enough that head(iris, 3) column names
+   fit on one line. */
+.reveal .split-2-wide-left > .codewindow {
+  flex: 0 0 68%;
+}
+.reveal .split-2-wide-left > .callout-desc {
+  flex: 1 1 0;
+}
+
+/* ---------------- Code windows --------------------------------------- */
+/* The emilhvitfeldt/codewindow extension renders at a tiny 0.45em by default,
+   which lands ~11.5px in this deck — too small to legibly read code output.
+   Pin the whole window to a fixed, readable monospace size (the deck's 1280px
+   coordinate space makes px predictable), and let code + output inherit it. */
+.reveal .codewindow {
+  font-size: 16px !important;
+}
+
+/* A codewindow can wrap a *live* {r} chunk (so Quarto shows real output)
+   instead of a static fenced block. Executed chunks arrive wrapped in Quarto's
+   .cell with reveal's line-number gutter, copy buttons and separate
+   .cell-output boxes. Restyle those so an executed window reads exactly like a
+   hand-curated one: drop the reveal chrome, paint the printed output in the
+   console-output brand hue ($review, amber) and tuck it under its code. */
+.reveal .codewindow .cell,
+.reveal .codewindow .cell .code-copy-outer-scaffold {
+  margin: 0;
+  padding: 0;
+}
+.reveal .codewindow .cell .sourceCode {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+}
+/* strip reveal's counter-based line-number gutter */
+.reveal .codewindow .cell pre.numberSource {
+  margin-left: 0;
+  border-left: 0;
+  padding-left: 0;
+}
+.reveal .codewindow .cell pre.numberSource code > span {
+  left: 0;
+}
+.reveal .codewindow .cell pre.numberSource code > span > a:first-child::before {
+  display: none;
+}
+/* hide the copy-to-clipboard buttons (the window chrome is decorative) */
+.reveal .codewindow .cell .code-copy-button {
+  display: none !important;
+}
+/* printed output in the console-output accent, indented under its code */
+.reveal .codewindow .cell .cell-output {
+  margin: 0 0 4px 21px;
+}
+.reveal .codewindow .cell .cell-output pre {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  color: $review;
+  white-space: pre-wrap;
+}
+/* Aligned transcripts (2.5+): the `aligned` knitr engine emits one grid row
+   per source line, with that line's console output in the right cell. Code
+   inherits the window's brand-token colors via .codewindow code span.*; the
+   output cell uses the console-output hue ($review) like a real cell. The
+   chunk itself is the grid so every output starts at the SAME left edge (a
+   fixed code column), like a real console transcript. */
+.reveal .al-chunk {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1.6em;
+  align-items: baseline;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.reveal .al-chunk .al-row {
+  display: contents;
+}
+.reveal .al-chunk .al-src pre,
+.reveal .al-chunk .al-out pre {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  white-space: pre-wrap;
+}
+.reveal .al-chunk .al-src code {
+  color: $ink-light;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: inherit;
+  line-height: inherit;
+}
+.reveal .al-chunk .al-out pre {
+  color: $review;
+}
+
+/* ---------------- Rendered qmd-report cards ---------------------------- */
+/* Slide 4.2 of RR session 1 shows a real rendered report (the output of
+   quarto render on report.qmd) beside its source, each on a `.qmd-render`
+   cream "printed page" card. The executed cell inside arrives wrapped in
+   Quarto's .cell with reveal chrome and, like an executed codewindow, it
+   defaults to reveal's light-on-dark executed-code palette. Restyle it as a
+   small cream document card with the printed output in the console hue. */
+.reveal .qmd-render {
+  background: #FDFBF4;            /* warm cream, like a printed page */
+  border: 1px solid rgba($ink-dark, 0.18);
+  border-radius: 8px;
+  padding: 0.5em 0.9em 0.6em;
+  color: $ink-dark;
+}
+.reveal .qmd-render > :first-child { margin-top: 0; }
+.reveal .qmd-render > :last-child  { margin-bottom: 0; }
+/* The rendered report shows its document title as an h1; scale it down so it
+   reads as a page heading on the card instead of a giant reveal heading. */
+.reveal .qmd-render h1.title,
+.reveal .qmd-render h1 {
+  font-size: 1.35em;
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+  color: $ink-dark;
+  text-align: left;
+}
+.reveal .qmd-render .cell,
+.reveal .qmd-render .cell .code-copy-outer-scaffold {
+  margin: 0.4em 0 0;
+  padding: 0;
+}
+.reveal .qmd-render .cell .sourceCode {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+}
+.reveal .qmd-render pre,
+.reveal .qmd-render pre code,
+.reveal .qmd-render code.sourceCode {
+  box-shadow: none;
+  padding: 0;
+  background: transparent !important;
+}
+/* reveal/Quarto style executed code light-on-dark (designed for the dark
+   codewindow): on this cream card that renders as near-invisible light text.
+   Set ink text and match the codewindow monospace size so the cell reads like
+   code on a printed page. */
+.reveal .qmd-render pre code,
+.reveal .qmd-render code.sourceCode {
+  font-size: 16px !important;
+  line-height: 1.35;
+  color: $ink-dark;
+}
+.reveal .qmd-render pre.numberSource {
+  margin-left: 0;
+  border-left: 0;
+  padding-left: 0;
+}
+.reveal .qmd-render .cell pre.numberSource code > span {
+  left: 0;
+}
+.reveal .qmd-render .cell pre.numberSource code > span > a:first-child::before {
+  display: none;
+}
+.reveal .qmd-render .cell .code-copy-button {
+  display: none !important;
+}
+.reveal .qmd-render .cell .cell-output {
+  margin: 0 0 0 1.1em;
+}
+.reveal .qmd-render .cell .cell-output pre {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  color: $review;
+  white-space: pre-wrap;
+}
+/* The executed cell's syntax tokens keep quarto's dark-theme palette (light
+   salmon/cyan/green tuned for a dark background); on cream those vanish. Map
+   the tokens this demo uses (and common ones) to a readable ink-on-cream set. */
+.reveal .qmd-render code span {
+  color: $ink-dark;             /* bare identifiers & punctuation */
+}
+.reveal .qmd-render code span.fu { color: #3360ad; }   /* functions */
+.reveal .qmd-render code span.ot { color: $ink-dark; font-weight: 600; } /* operators */
+.reveal .qmd-render code span.dv,
+.reveal .qmd-render code span.fl,
+.reveal .qmd-render code span.bn { color: #8a4baf; }   /* numbers */
+.reveal .qmd-render code span.st,
+.reveal .qmd-render code span.ch,
+.reveal .qmd-render code span.ss { color: #1f7a3d; }   /* strings */
+.reveal .qmd-render code span.kw,
+.reveal .qmd-render code span.cf,
+.reveal .qmd-render code span.dt { color: #a04b2c; }   /* keywords */
+.reveal .qmd-render code span.co { color: #767c85; font-style: italic; } /* comments */
+/* Mock Quarto's default HTML rendering: code cells sit on a light grey block
+   distinct from the cream card. Marked with .htmlmock on the sourceCode div;
+   this must beat the transparent rule above on source order at equal
+   specificity. */
+.reveal .qmd-render .cell .sourceCode.htmlmock {
+  background: #ECECEC !important;
+  border-radius: 4px !important;
+  padding: 0.3em 0.6em !important;
+}
+
+/* ================================================================
+
+   VII · Simulators & timing widgets
+   ================================================================ */
+
+/* ---------------- Colored-tile data-shape animations ------------------ */
+/* The two "data-shape" demos (2.8 group_by + summarise, 2.10 pivot_longer /
+   pivot_wider) illustrate a dplyr/tidyr verb by reshaping toy tables built
+   from colored tiles. A `.tile-stage` is a horizontal strip that holds one or
+   two `.tile-grid`s plus a `.tile-arrow` between them; tiles appear/move via
+   revealjs `.fragment` steps. All sizing uses the deck's 1280x700
+   coordinate space (px predictable), em-free. */
+.tile-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 12px;
+}
+/* 2.8 summarise demo, laid out inside the left .split-2 column: the data grid
+   and the summary grid sit side by side, joined by a right arrow, while the
+   code runs alongside on the right. A single click reveals the arrow + summary
+   together. Tiles are compact so data → arrow → summary all fit the half-width
+   panel next to the codewindow. */
+.tile-flow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.tile-flow .tile,
+.tile-flow .tile-grid .tg-head span {
+  flex-basis: 58px;
+  min-width: 58px;
+}
+.tile-flow-after {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.tile-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.1;
+  /* Neutralise reveal's --r-block-margin on every block child so the grids
+     stack at their natural (flex-gap) height instead of sprawling. */
+  margin: 0;
+}
+.tile-grid .tg-head {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 2px;
+  padding: 0;
+}
+.tile-grid .tg-head span {
+  /* Match the tile columns so each header name sits centered over its data. */
+  flex: 1 1 92px;
+  min-width: 92px;
+  text-align: center;
+  font-size: 0.82em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba($ink-dark, 0.55);
+  font-weight: 700;
+}
+/* On {.inv} (dark-background) slides the header labels must flip to light ink,
+   otherwise the dark-ink labels vanish on the dark slide. Both tile demos
+   (2.8, 2.10) are .inv, so scope the override to section.inv. */
+.reveal .slides section.inv .tile-grid .tg-head span {
+  color: rgba($ink-light, 0.55);
+}
+.tile-row {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.tile {
+  box-sizing: border-box;
+  flex: 1 1 92px;
+  min-width: 92px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.92em;
+  color: $ink-light;
+  font-weight: 600;
+  margin: 0;
+}
+.tile.dim { color: rgba($ink-dark, 0.45); }
+.tile.hollow {
+  background: transparent;
+  border: 2px dashed rgba($ink-dark, 0.4);
+  color: $ink-dark;
+}
+.tile .tg-label { font-size: 0.78em; }
+.tile-arrow {
+  font-size: 28px;
+  color: $release;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  margin: 0;
+}
+.tile-arrow .cap {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  /* tile arrows only appear on dark {.inv} slides, so the caption needs the
+     light ink, not the dark one it had (invisible on black) */
+  color: rgba($ink-light, 0.85);
+  font-weight: 700;
+}
+/* Stack of two opposite arrows (pivot_longer → / ← pivot_wider) between the
+   wide and long grids on the tidyr slide. */
+.tile-arrows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  margin: 0;
+}
+/* A labelled panel of tiles (one grid plus its cue) inside a .tile-stage. */
+.tile-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+/* 4.5 "the two strategies, side by side": five full-width lane tiles on the
+   left (one per fold), and a compact 5×7 task grid on the right (one cell per
+   fold × config). The lane widths are fixed so "fold 1 · 7 configs" fits on
+   one line; the compact cells shrink so 7 fit a half-width panel. */
+.reveal .slides .tile-grid .tile-lane {
+  flex: 0 0 280px;
+  min-width: 280px;
+  height: 38px;
+  font-size: 0.92em;
+}
+.reveal .slides .tile-grid.tile-grid-sm .tile {
+  flex: 1 1 52px;
+  min-width: 52px;
+  height: 25px;
+  font-size: 0.72em;
+}
+/* Verb labels above each grid ("original", "grouped", "summary", …) */
+.tile-cue {
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $ink-dark;
+  opacity: 0.6;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+/* Session-3 4.5 "the two strategies": the two tile-panels carry the
+   parallel_over arguments in their cues — that coupling is the slide's
+   point, so read the cues at a legible size instead of the tiny 13px verb
+   caps. */
+.reveal .slides section#the-two-strategies-side-by-side .tile-cue {
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+/* Queueing-model simulation ("A queueing model": fixed then rexp).
+   Two lanes shown side by side (1 window vs 4 windows). Each lane is a
+   horizontal strip: windows on the left, an arrival door on the right, a
+   running timer on the far left. Customers are generated by JS from the
+   model table (time-in = arrival, window = which counter, start/end), so
+   the layout and keyframes are shared; only the schedule differs.
+   ---
+   Structure (built by qsim.js):
+   .queue-sim
+     .sim-timer        running clock, updated every frame
+     .sim-lane[data-windows=N]
+       .lane-head "1 window" / "4 windows"
+       .lane-body
+         .lane-window × N   (position, counter at left)
+         .lane-arrival      (entry door at right)
+         .lane-person       (absolutely placed, animated per-schedule)
+   Movement: walk-in from the door, advance to the window front, wait,
+   serve (rise & color-shift), leave to the right. JS sets inline
+   `left/top/transition-delay/animation` per event, CSS owns keyframes. */
+.queue-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.queue-sim {
+  position: relative;
+  flex: 1;
+  border: 2px solid rgba($ink-light, 0.12);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sim-head {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-light;
+  opacity: 0.85;
+}
+.sim-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sim-timer {
+  font-family: var(--bs-font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink-light;
+  letter-spacing: 0.5px;
+}
+.sim-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sim-note {
+  font-family: var(--bs-font-monospace);
+  font-size: 10px;
+  color: $ink-light;
+  opacity: 0.55;
+}
+.sim-run {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-dark;
+  background: $ink-light;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.sim-run:hover { transform: translateY(-1px); opacity: 0.9; }
+.sim-run:active { transform: translateY(1px); }
+.lane-body {
+  position: relative;
+  height: 64px;
+  background: rgba($ink-light, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lane-window {
+  position: absolute;
+  top: 8px;
+  width: 34px;
+  height: 48px;
+  border: 2px solid rgba($ink-light, 0.55);
+  border-radius: 6px;
+  background: rgba($ink-light, 0.08);
+}
+/* the counter x-position = (index * 56px) + 8px */
+.lane-window[style*="--w:0"] { left: 8px; }
+.lane-window[style*="--w:1"] { left: 64px; }
+.lane-window[style*="--w:2"] { left: 120px; }
+.lane-window[style*="--w:3"] { left: 176px; }
+.lane-arrival {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  width: 42px;
+  height: 48px;
+  border-left: 2px dashed rgba($ink-light, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: rgba($ink-light, 0.55);
+}
+/* a person: small colored head+shoulders SVG, absolutely placed */
+.lane-person {
+  position: absolute;
+  top: 8px;
+  width: 34px;
+  height: 48px;
+  will-change: left, top;
+}
+.lane-person svg {
+  width: 34px;
+  height: 48px;
+  display: block;
+}
+.lane-person .p-tag {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--bs-font-monospace);
+  font-size: 9px;
+  font-weight: 700;
+  color: $ink-light;
+  background: rgba($ink-dark, 0.6);
+  border-radius: 4px;
+  padding: 0 3px;
+  line-height: 1.2;
+}
+
+/* ---------------- Async demo ("keep working while R works") ------------- */
+/* One core, one long job + a stream of quick caller tasks. The job chip
+   travels from the "you" lane into the worker, runs with a progress bar,
+   then returns as a result. Geometry + transitions mirror queue-sim. */
+.async-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.async-sim {
+  position: relative;
+  flex: 1;
+  border: 2px solid rgba($ink-light, 0.12);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.async-head {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-light;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.async-footnote {
+  font-family: var(--bs-font-monospace);
+  font-size: 10px;
+  color: $ink-light;
+  opacity: 0.55;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.async-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.async-timer {
+  font-family: var(--bs-font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink-light;
+  letter-spacing: 0.5px;
+}
+.async-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.async-note {
+  font-family: var(--bs-font-monospace);
+  font-size: 10px;
+  color: $ink-light;
+  opacity: 0.55;
+}
+.async-run {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-dark;
+  background: $ink-light;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.async-run:hover { transform: translateY(-1px); opacity: 0.9; }
+.async-run:active { transform: translateY(1px); }
+.async-stage {
+  position: relative;
+  height: 96px;
+  background: rgba($ink-light, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.async-you {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 48px;
+}
+.async-person svg {
+  width: 30px;
+  height: 42px;
+  display: block;
+}
+.async-sim.blocking.stuck .async-person {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+.async-you-note {
+  font-family: var(--bs-font-monospace);
+  font-size: 9px;
+  color: $ink-light;
+  opacity: 0.6;
+}
+.async-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+  margin-top: 2px;
+  max-width: 52px;
+}
+.async-tick {
+  font-size: 9px;
+  line-height: 1.1;
+  padding: 0 3px;
+  border-radius: 3px;
+  color: $ink-dark;
+  font-weight: 700;
+}
+.async-wire {
+  position: absolute;
+  left: 62px;
+  right: 62px;
+  top: 34px;
+  height: 2px;
+  background: rgba($ink-light, 0.25);
+}
+.async-wire-label {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--bs-font-monospace);
+  font-size: 9px;
+  color: $ink-light;
+  opacity: 0.6;
+  background: rgba($ink-dark, 0.6);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.async-worker {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  width: 34%;
+  border-left: 2px dashed rgba($ink-light, 0.3);
+  padding: 4px 12px;
+  box-sizing: border-box;
+}
+.async-worker-head {
+  font-family: var(--bs-font-monospace);
+  font-size: 9px;
+  color: $ink-light;
+  opacity: 0.6;
+}
+.async-progress {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba($ink-light, 0.15);
+  overflow: hidden;
+}
+.async-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #2E7D6B;
+  transition: width 0.2s linear;
+}
+.async-job {
+  position: absolute;
+  top: 46px;
+  left: 16px;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--bs-font-monospace);
+  font-size: 11px;
+  font-weight: 700;
+  color: $ink-light;
+  background: #4A5899;
+  border: 1px solid rgba($ink-light, 0.4);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.async-job.launched { background: #E8A33D; }
+.async-job.done { background: #2E7D6B; }
+
+/* ---------------- Progress sim ("Your turn" timing widgets) ------------- */
+/* A compact sequential-vs-parallel comparison: two .prog-sim boxes side by
+   side, each with a Run button, a progress bar and a task counter + timer.
+   The bar fills over a fixed wall-clock with the model schedule (see
+   sim-progress.html). Geometry mirrors .queue-sim / .async-sim. */
+.prog-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.prog-sim {
+  position: relative;
+  flex: 1;
+  border: 2px solid rgba($ink-light, 0.12);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prog-head {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-light;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prog-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba($ink-light, 0.15);
+  overflow: hidden;
+}
+.prog-fill {
+  width: 0%;
+  height: 100%;
+  background: $draft;
+  transition: width 0.15s linear;
+}
+.prog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prog-timer {
+  font-family: var(--bs-font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink-light;
+  letter-spacing: 0.5px;
+}
+.prog-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prog-note {
+  font-family: var(--bs-font-monospace);
+  font-size: 10px;
+  color: $ink-light;
+  opacity: 0.55;
+}
+.prog-run {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-dark;
+  background: $ink-light;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.prog-run:hover { transform: translateY(-1px); opacity: 0.9; }
+/* 9.3 RNG: a master-seed → child-streams diagram. The master seed spawns one
+   non-overlapping L'Ecuyer-CMRG stream per worker; rerunning with the same
+   seed reproduces the whole draw exactly. Dense slide: compact codewindow +
+   callout the same way as .msg-slide. */
+.reveal .slides section.inv.rng-slide > .codewindow {
+  margin-bottom: 12px;
+}
+.reveal .slides section.inv.rng-slide .codewindow pre,
+.reveal .slides section.inv.rng-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.rng-slide > .callout-desc {
+  margin-top: 0.5em;
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.rng-slide > .callout-desc p {
+  margin: 0;
+}
+.reveal .slides section.inv .rng-diagram {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 0.5em;
+}
+.reveal .slides section.inv .rng-master {
+  font-family: "Jura", sans-serif;
+  font-size: 0.6em;
+  font-weight: 600;
+  text-align: center;
+  color: $ink-light;
+  background: rgba($ink-dark, 0.35);
+  border: 1px solid rgba($ink-light, 0.2);
+  border-radius: 10px;
+  padding: 0.5em 0.7em;
+  line-height: 1.5;
+}
+.reveal .slides section.inv .rng-master code {
+  color: $review;
+  font-size: 0.95em;
+}
+.reveal .slides section.inv .rng-arrow {
+  color: rgba($ink-light, 0.5);
+  font-size: 1.1em;
+}
+.reveal .slides section.inv .rng-streams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+.reveal .slides section.inv .rng-stream {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.62em;
+  font-weight: 700;
+  color: $ink-dark;
+  background: $draft;
+  border-radius: 999px;
+  padding: 0.35em 0.8em;
+}
+.reveal .slides section.inv .rng-stream.s2 { background: $review; }
+.reveal .slides section.inv .rng-stream.s3 { background: #8B94A0; color: $ink-light; }
+.reveal .slides section.inv .rng-stream.s4 { background: #4A5899; color: $ink-light; }
+.reveal .slides section.inv .rng-note {
+  font-size: 0.55em;
+  color: rgba($ink-light, 0.65);
+  max-width: 16em;
+  line-height: 1.4;
+}
+
+/* 9.1 messages/warnings/errors: three console panels showing the same call
+   run sequentially, under mclapply/parLapply (muffled), and under futures
+   (relayed). Monospace terminal strips; .muted dims the "silence" panel.
+   Dense slide: compact the codewindow and the trailing callout so the
+   codewindow + msg-arc + callout fit above the footer line. */
+.reveal .slides section.inv.msg-slide > .codewindow {
+  margin-bottom: 6px;
+}
+.reveal .slides section.inv.msg-slide .codewindow pre,
+.reveal .slides section.inv.msg-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.msg-slide > .callout-desc {
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.msg-slide > .callout-desc p {
+  margin: 0;
+}
+.reveal .slides section.inv .msg-arc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 0.15em;
+}
+.reveal .slides section.inv .msg-panel .msg-cap {
+  font-family: "Jura", sans-serif;
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba($ink-light, 0.8);
+  margin-bottom: 0.15em;
+}
+.reveal .slides section.inv .msg-panel .msg-console {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.68em;
+  line-height: 1.08;
+  color: $ink-light;
+  background: rgba($ink-dark, 0.35);
+  border: 1px solid rgba($ink-light, 0.15);
+  border-radius: 8px;
+  padding: 0.24em 0.5em;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.reveal .slides section.inv .msg-panel .msg-console.muted {
+  color: rgba($ink-light, 0.4);
+}
+.reveal .slides section.inv .msg-panel .msg-console.relay {
+  border-color: rgba($draft, 0.5);
+}
+
+/* 8.3 handlers menu: two-column layout — bullets on the left, a codewindow +
+   live CLI demo on the right — plus a full-width compact callout, so the whole
+   slide fits the 700px canvas. */
+.reveal .slides section.inv.handlers-slide .handlers-left > div ul {
+  font-size: 0.72em;
+  line-height: 1.3;
+}
+.reveal .slides section.inv.handlers-slide .handlers-left li {
+  margin: 0.35em 0;
+}
+.reveal .slides section.inv.handlers-slide .callout-desc p {
+  margin: 0;
+}
+.reveal .slides section.inv .handlers-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 0.1em;
+}
+.reveal .slides section.inv .handlers-layout .handlers-left > * + * {
+  margin-top: 14px;
+}
+.reveal .slides section.inv .handlers-layout .codewindow {
+  margin-bottom: 18px;
+}
+.reveal .slides section.inv .handlers-layout .callout-desc {
+  padding: 0.45em 0.95em;
+}
+
+/* Failed-to-load terminal prompt on 8.3: a fake CLI line that runs a cli
+   handler's progress bar when you press Run. The .cli-demo box reuses the
+   .prog-run button (styled above) but renders a monospace terminal line. */
+.cli-demo {
+  margin-top: 18px;
+  border: 2px solid rgba($ink-light, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba($ink-dark, 0.35);
+  font-family: var(--bs-font-monospace);
+}
+.cli-head {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba($ink-light, 0.6);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.cli-line {
+  font-size: 17px;
+  color: $ink-light;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 4px;
+}
+.cli-prompt { color: $draft; font-weight: 700; }
+.cli-bar { color: $review; letter-spacing: 1px; }
+.cli-pct { color: $ink-light; font-weight: 700; }
+.cli-eta { color: rgba($ink-light, 0.6); }
+.cli-done { color: lighten($draft, 18%); }
+.cli-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 6px;
+  background: $ink-light;
+  vertical-align: text-bottom;
+  animation: cli-blink 1s steps(1) infinite;
+}
+
+/* Your-turn slides with a prog sim (5.6, 6.3, 7.2, 11.2) stack codewindow +
+   live output + two prog boxes + trailing callout — taller than a bare slide
+   and the codewindow plugin's 36px bottom margin pushed the callout into the
+   footer. Compact the margins, the output font and the sim boxes for these
+   slides (6.3/11.2 are dark .inv slides, 5.6/7.2 are light). */
+.reveal .slides section:has(.prog-row) > .codewindow { margin-bottom: 8px; }
+.reveal .slides section:has(.prog-row) > .prog-row { margin-top: 8px; }
+.reveal .slides section:has(.prog-row) .cell-output pre {
+  line-height: 1.25;
+}
+.reveal .slides section:has(.prog-row) .prog-sim {
+  padding: 8px 10px 10px;
+  gap: 8px;
+}
+.reveal .slides section:has(.prog-row) > .callout-desc {
+  padding: 0.35em 0.95em;
+}
+/* 10.2 objects-that-can't-travel: the callout grew to 5 lines plus a mono
+   punch line, which ran past the footer band. Compact the codewindow and
+   callout text. */
+.reveal .slides section.inv.cant-travel-slide > .codewindow {
+  margin-bottom: 10px;
+}
+.reveal .slides section.inv.cant-travel-slide .codewindow pre,
+.reveal .slides section.inv.cant-travel-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.cant-travel-slide > .callout-desc {
+  margin-top: 0.5em;
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.cant-travel-slide > .callout-desc p {
+  margin: 0;
+  line-height: 1.4;
+}
+/* 6.3 parallel_map by hand: waves callout grew to two paragraphs with the
+   Lab 2 pointer; compact past 0.92em to keep it above the footer band. */
+.reveal .slides section.inv.hand-by-hand-slide > .codewindow {
+  margin-bottom: 8px;
+}
+.reveal .slides section.inv.hand-by-hand-slide .codewindow pre,
+.reveal .slides section.inv.hand-by-hand-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.hand-by-hand-slide > .prog-row { margin-top: 8px; }
+.reveal .slides section.inv.hand-by-hand-slide > .callout-desc p {
+  margin: 0.25em 0;
+}
+/* 11.2 bootstrap demo is the densest prog-row slide: codewindow + live
+   output + two boxes + callout all above the footer band. Compact further
+   only on this .inv slide. */
+.reveal .slides section.inv.bootstrap-slide > .codewindow {
+  margin-bottom: 8px;
+}
+.reveal .slides section.inv.bootstrap-slide .codewindow pre,
+.reveal .slides section.inv.bootstrap-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.bootstrap-slide .prog-row { margin-top: 8px; }
+.reveal .slides section.inv.bootstrap-slide .prog-sim {
+  padding: 6px 9px 8px;
+  gap: 6px;
+}
+.reveal .slides section.inv.bootstrap-slide > .callout-desc p {
+  margin: 0;
+}
+.prog-run:active { transform: translateY(1px); }
+
+/* A summary output tile sits on an elevated card so it reads as the reduced
+   result, distinct from the raw input tiles. */
+.tile.output {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+/* Step plots: on the incremental ggplot slides each build step is a separate
+   rendered PNG. They are stacked at the same absolute corner and revealed one
+   fragment at a time (a later PNG paints over its predecessors), so the plot
+   appears to grow layer by layer in step with the code column on the left. */
+.step-plot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  height: auto;
+}
+/* Container for the overlaid step plots on the right half of a build slide:
+   must be positioned so the absolutely-placed .step-plot imgs anchor here. */
+.plot-stack {
+  position: relative;
+  min-height: 300px;
+}
+/* The incremental code column on the left half of a build slide: each layer is
+   its own .fragment line that appears in step with the matching .step-plot. */
+.code-build {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--bs-font-monospace);
+  font-size: 15px;
+  line-height: 1.45;
+  background: $ink-dark;
+  color: $ink-light;
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+.code-build pre {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  white-space: pre;
+}
+.code-build .cb-cur {
+  color: $review;
+  font-weight: 700;
+}
+
+/* Full-width stacked data-shape slide (2.10 pivot): the horizontal tile-stage
+   plus a full-width codewindow plus its takeaway card must all fit the 700px
+   canvas. The codewindow extension's 21px textarea pad on every side, joined
+   with reveal's block margin, pushes the bottom card off-canvas; compact the
+   window text and the card margin only on slides whose top-level block is a
+   .tile-stage (the two tile demos). Slides inside a .split-2 are untouched. */
+.reveal .slides section:has(> .tile-stage) .codewindow .textarea {
+  padding: 8px 14px;
+}
+.reveal .slides section:has(> .tile-stage) .paper-card {
+  margin-top: 0.25em;
+}
+
+/* ================================================================
+
+   VIII · Per-deck overrides & special slides
+   ================================================================ */
+
+/* ---------- Data science cycle (RW session-1 "Research, by code") ------- */
+/* A two-part build-up mirroring the R for Data Science intro figure: a
+   research ring (Hypothesis → Experiment → Data → Conclusions) above a code
+   loop that ends in Communicate. Revealed stepwise with .fragment. */
+.ds-row {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55em 0.5em;
+  margin-top: 0.8em;
+}
+.ds-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-width: 6.2em;
+  padding: 0.42em 0.75em;
+  border-radius: 9px;
+  border: 1.5px solid rgba($ink-light, 0.35);
+  color: $ink-light;
+  font-weight: 600;
+  font-size: 0.6em;
+  line-height: 1.25;
+  text-align: center;
+}
+.ds-node .n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  font-size: 0.88em;
+  background: rgba($ink-dark, 0.30);
+  color: $ink-light;
+}
+.ds-node .lbl { display: inline-flex; flex-direction: column; }
+.ds-node .en { opacity: 0.55; font-size: 0.82em; font-weight: 500; }
+.ds-arrow {
+  align-self: center;
+  color: rgba($ink-light, 0.5);
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.ds-node.green { border-color: theme-color("green");  color: theme-color("green"); }
+.ds-node.amber { border-color: $review;               color: $review; }
+.ds-node.indigo{ border-color: theme-color("indigo"); color: theme-color("indigo"); }
+.ds-node.green  .n { background: rgba(theme-color("green"),  0.18); color: $ink-light; }
+.ds-node.amber  .n { background: rgba($review,              0.18); color: $ink-light; }
+.ds-node.indigo .n { background: rgba(theme-color("indigo"), 0.20); color: $ink-light; }
+.ds-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4em 0.5em;
+  margin-top: 0.2em;
+  padding: 0.5em 1em;
+  border: 1.5px dashed rgba($ink-light, 0.32);
+  border-radius: 12px;
+  background: rgba($ink-light, 0.06);
+}
+.ds-ring .ds-node {
+  min-width: 0;
+  border: 1.5px solid rgba($ink-light, 0.4);
+  background: rgba($ink-light, 0.10);
+  font-weight: 600;
+  font-size: 0.56em;
+}
+.ds-ring .ds-note {
+  color: rgba($ink-light, 0.7);
+  font-size: 0.56em;
+  margin-left: 0.5em;
+  font-style: italic;
+}
+
+/* 10.2 chunking simulator: dark .inv slide with a tile tray, four worker
+   lanes and a footer holding the chunk-size buttons + trips/waves/total.
+   Tiles fly from the tray into lanes as the lane rail fills; the sim box
+   and the trailing callout must both end above the footer band (~660px).
+   Compact the intro paragraph and callout the same way as .msg-slide. */
+.reveal .slides section.inv.chunk-slide > p {
+  margin: 0 0 0.45em;
+}
+.reveal .slides section.inv.chunk-slide > .callout-desc {
+  margin-top: 0.5em;
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.chunk-slide > .callout-desc p {
+  margin: 0;
+}
+.reveal .slides section.inv .chunk-sim {
+  font-family: var(--bs-font-monospace);
+  margin-top: 0.25em;
+  border: 2px solid rgba($ink-light, 0.16);
+  border-radius: 14px;
+  padding: 10px 14px 12px;
+  background: rgba($ink-dark, 0.35);
+}
+.reveal .slides section.inv .chunk-tray {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.reveal .slides section.inv .chunk-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: $ink-light;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  will-change: transform;
+}
+.reveal .slides section.inv .chunk-lanes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.reveal .slides section.inv .chunk-lane {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.reveal .slides section.inv .chunk-lane-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba($ink-light, 0.75);
+}
+.reveal .slides section.inv .chunk-lane-rail {
+  height: 14px;
+  border-radius: 7px;
+  background: rgba($ink-light, 0.10);
+  border: 1px solid rgba($ink-light, 0.15);
+  overflow: hidden;
+}
+.reveal .slides section.inv .chunk-lane-fill {
+  height: 100%;
+  width: 0%;
+  background: $draft;
+  border-radius: 7px;
+}
+.reveal .slides section.inv .chunk-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+.reveal .slides section.inv .chunk-btns {
+  display: flex;
+  gap: 8px;
+}
+.reveal .slides section.inv .chunk-btn {
+  font-family: var(--bs-font-monospace);
+  font-size: 13px;
+  font-weight: 600;
+  color: $ink-light;
+  background: rgba($ink-light, 0.08);
+  border: 1.5px solid rgba($ink-light, 0.25);
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.reveal .slides section.inv .chunk-btn.active {
+  background: $draft;
+  color: $ink-dark;
+  border-color: $draft;
+}
+.reveal .slides section.inv .chunk-meta {
+  font-size: 12px;
+  color: rgba($ink-light, 0.7);
+  white-space: nowrap;
+}
+.reveal .slides section.inv .chunk-trips { font-weight: 700; color: $review; }
+.reveal .slides section.inv .chunk-note { color: rgba($ink-light, 0.8); }
+.reveal .slides section.inv .chunk-timer {
+  display: inline-block;
+  min-width: 4.5em;
+  font-weight: 700;
+  color: $ink-light;
+}
+
+/* 5.1 "the one function": three stacked codewindows showing who knows what.
+   Dev window (the computation) on top, user's plan() + cleanup revealed on
+   click. Codewindows shrink together so the trio + title fit above the band;
+   .fragment windows start hidden then drop in. */
+.reveal .slides section.inv .cw-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  margin-top: 0.35em;
+  /* codewindow plug-in rebuilds children but keeps this wrapper div */
+}
+.reveal .slides section.inv .cw-roles .codewindow {
+  margin: 0;
+}
+.reveal .slides section.inv .cw-roles .codewindow pre {
+  margin: 0;
+}
+.reveal .slides section.inv.promise-slide > .callout-desc {
+  margin-top: 0.4em;
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.promise-slide > .callout-desc p {
+  margin: 0;
+}
+.reveal .slides section.inv .cw-roles .fragment:not(.visible) {
+  display: none;
+}
+/* 5.1 roles: the two user plan() windows read amber ($review), the dev
+   res window reads green (lighten($draft)). The codewindow hook keeps the
+   class on the rebuilt wrapper; override Quarto's per-token syntax colors
+   so every token in a window inherits its role hue. */
+.reveal .slides section.inv .cw-roles .codewindow .sourceCode code,
+.reveal .slides section.inv .cw-roles .codewindow .sourceCode code span {
+  color: $ink-light;
+}
+.reveal .slides section.inv .cw-roles .codewindow.cw-dev .sourceCode code,
+.reveal .slides section.inv .cw-roles .codewindow.cw-dev .sourceCode code span {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv .cw-roles .codewindow.cw-user .sourceCode code,
+.reveal .slides section.inv .cw-roles .codewindow.cw-user .sourceCode code span {
+  color: $review;
+}
+/* Legend under the roles windows: what green (developer) and amber (user)
+   mean. Sits below the .cw-roles trio, above the callout. */
+.reveal .slides section.inv.promise-slide > .cw-legend {
+  margin: 0.35em 0 0;
+  font-size: 0.62em;
+  color: rgba($ink-light, 0.75);
+}
+.reveal .slides section.inv.promise-slide > .cw-legend .lg-dev {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv.promise-slide > .cw-legend .lg-user {
+  color: $review;
+}
+
+/* 5.2 "plan() as a menu": 7-row table + 3-line callout. The table keeps its
+   own compact size (it is a data table, not code/callout — those stay
+   uniform); the callout now uses the uniform size. */
+.reveal .slides section.inv.menu-slide table {
+  font-size: 0.62em;
+  line-height: 1.25;
+}
+.reveal .slides section.inv.menu-slide table td,
+.reveal .slides section.inv.menu-slide table th {
+  padding: 0.28em 0.8em;
+}
+
+/* 5.1 "the three-knob summary" (session 3): the closing callout still sat at
+   bottom 639 under the 0.9em margin; pull it up alongside 3.8/4.6 (same ~1.1em
+   lift) so it clears the footer band by a comfortable margin. */
+.reveal .slides section#the-three-knob-summary > .callout-desc {
+  margin-top: -0.8em;
+}
+
+/* 5.5 "Serialized": intro + why-bytes line + 4-line codewindow + dense
+   callout. Compact to keep the callout above the footer band. */
+.reveal .slides section.inv.serialize-slide > .codewindow {
+  margin-bottom: 10px;
+}
+.reveal .slides section.inv.serialize-slide .codewindow pre,
+.reveal .slides section.inv.serialize-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.serialize-slide > p {
+  margin: 0 0 0.35em;
+}
+.reveal .slides section.inv.menu-slide > .callout-desc,
+.reveal .slides section.inv.serialize-slide > .callout-desc {
+  padding: 0.45em 0.95em;
+  margin-top: 0.4em;
+}
+.reveal .slides section.inv.menu-slide > .callout-desc p,
+.reveal .slides section.inv.serialize-slide > .callout-desc p {
+  margin: 0;
+}
+
+/* ================================================================
+
+   IX · Keyframes (global)
+   ================================================================ */
+
+/* 1 - tasks too small: orchestration bar creeps while work fills instantly. */
+@keyframes bar-ship {
+  0%   { transform: translateX(0); }
+  88%  { transform: translateX(126px); }
+  92%, 100% { transform: translateX(126px); }
+}
+
+@keyframes bar-work {
+  0%   { transform: translateX(0); }
+  2%   { transform: translateX(0); }
+  14%  { transform: translateX(126px); }
+  88%  { transform: translateX(126px); }
+  92%, 100% { transform: translateX(0); }
+}
+
+/* 2 - large data: amber blocks fill the tray and spill to the disk icon. */
+@keyframes block-fill {
+  0%, 18% { opacity: 0; transform: translateY(0); }
+  30%, 100% { opacity: 1; }
+}
+
+@keyframes drop-move {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  12%  { opacity: 0.95; }
+  48%  { opacity: 0.95; transform: translate(31px, 0); }
+  58%  { opacity: 0; transform: translate(0, 0); }
+  100% { opacity: 0; }
+}
+
+@keyframes disk-spin { to { transform: rotate(360deg); } }
+
+@keyframes wait-dot {
+  0%   { transform: scale(0.4); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+@keyframes request-move {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  12%  { opacity: 1; }
+  78%  { opacity: 1; transform: translate(66px, 0); }
+  90%  { opacity: 0; }
+  100% { opacity: 0; transform: translate(66px, 0); }
+}
+
+@keyframes response-move {
+  0%, 62% { opacity: 0; transform: translate(0, 0); }
+  78%  { opacity: 0.85; }
+  96%, 100% { opacity: 0; transform: translate(-66px, 0); }
+}
+
+@keyframes sweep {
+  0%   { transform: translateX(0); }
+  60%  { transform: translateX(110px); }
+  80%, 100% { transform: translateX(110px); }
+}
+
+/* service flash: person lights up while at the counter */
+@keyframes simServe {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(1.5); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes cli-blink { 50% { opacity: 0; } }
+
